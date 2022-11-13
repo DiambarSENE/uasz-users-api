@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <title>Vegishop - Online Grocery Supermarket HTML Template</title>
+    <!-- Slick Slider -->
+    <link rel="stylesheet" type="text/css" th:href="@{/vendor/slick/slick.min.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/vendor/slick/slick-theme.min.css}"/>
+    <!-- Icofont Icon-->
+    <link th:href="@{/vendor/icons/icofont.min.css}" rel="stylesheet" type="text/css">
+    <!-- Bootstrap core CSS -->
+    <link th:href="@{/vendor/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+    <!-- Bootstrap core CSS -->
+    <link th:href="@{/css/bootstrap-select.min.css}" rel="stylesheet">
+    <!-- Custom styles for this template -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <!-- Sidebar CSS -->
+    <link th:href="@{/vendor/sidebar/demo.css}" rel="stylesheet">
+
+    <base href="http://localhost:8080/sn/uasz/v1/users-api/">
+
+</head>
+<body class="fixed-bottom-padding">
+<!-- Dark mode -->
+<div th:fragment="top-wrapper" class="theme-switch-wrapper">
+    <label class="theme-switch" for="checkbox">
+        <input type="checkbox" id="checkbox" />
+        <div class="slider round"></div>
+        <i class="icofont-moon"></i>
+    </label>
+    <em>Enable Dark Mode!</em>
+</div>
+<!-- End Dark mode -->
+<div class="top-bar" th:fragment="top-bar">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <ul class="l-top"></ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="r-top">
+                    <li><a href="#"><i class="icofont-headphone-alt"></i> ligne d'assistance : +221 77 922 16 82</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Nav bar -->
+<div th:fragment="top-navBar" class="bg-white shadow-sm osahan-main-nav">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white osahan-header py-0 container">
+        <a class="navbar-brand mr-0" th:href="@{/home}"><img class="img-fluid logo-img " src="img/logo.png"></a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="ml-3 d-flex align-items-center">
+            <!-- search  -->
+            <div class="input-group mr-sm-2 col-lg-12">
+                <input type="text" class="form-control" name="produitNom" id="inlineFormInputGroupUsername2" placeholder="Recherche de produits..">
+                <div class="input-group-prepend">
+                    <div class="btn btn-success rounded-right"><i class="icofont-search"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="ml-auto d-flex align-items-center">
+            <!-- login/signup -->
+            <a href="#" data-toggle="modal" data-target="#login" class="mr-2 text-dark bg-light rounded-pill p-2 icofont-size border shadow-sm">
+                <i class="icofont-login"></i>
+            </a>
+            <!-- cart -->
+            <a th:href="@{/panier}" class="ml-2 text-dark bg-light rounded-pill p-2 icofont-size border shadow-sm">
+                <i class="icofont-shopping-cart"></i>
+                <i th:text = "${panierSession?.nbrProduit == null} ? '0' : ${panierSession?.nbrProduit}"></i>
+            </a><br> <i  th:text = "${panierSession?.total}"></i>
+
+        </div>
+    </nav>
+    <!-- Menu bar -->
+    <div class="bg-color-head">
+        <div class="container menu-bar d-flex align-items-center">
+            <ul class="list-unstyled form-inline mb-0">
+                <li class="nav-item active">
+                    <a class="nav-link text-white pl-0" th:href="@{/home}">Home <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Produits
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" th:href="@{/listproduit}">Liste des produits</a>
+                        <div class="dropdown-divider"></div>
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Panier
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" th:href="@{/panier}">Panier</a>
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Ma Commande
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" id="go" th:href="@{/commande}">Commande</a>
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Pages
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a href="#" data-toggle="modal" data-target="#login" class="dropdown-item">
+                            S'identifier
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" data-toggle="modal" data-target="#login" class="dropdown-item">
+                            S'inscrire
+                        </a>
+                    </div>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+</div>
+<!-- bread_cum -->
+<nav th:fragment="navBefordsertion" aria-label="breadcrumb" class="breadcrumb mb-0 d-none">
+    <div class="container">
+        <ol class="d-flex align-items-center mb-0 p-0">
+            <li class="breadcrumb-item"><a href="#" class="text-success">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page"></li>
+        </ol>
+    </div>
+</nav>
+
+<section class="py-4 osahan-main-body">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <!-- home page -->
+                <div class="osahan-home-page">
+                    <!-- body -->
+                    <div class="osahan-body">
+                        <!-- categories -->
+                        <div class="pt-3 pb-2 rounded osahan-categories">
+                            <div class="d-flex align-items-center mb-2">
+                                <h5 class="m-0 text-white">Que cherchez-vous?</h5>
+                            </div>
+                            <div class="categories-slider" >
+                                <div class="col-c" th:each="categories : ${categorie}">
+                                    <div class="bg-white shadow-sm rounded text-center my-2 px-2 py-3 c-it">
+                                        <a th:href="@{/listproduit/{id}(id = ${categories.id})}">
+                                            <img th:src="@{'./img/cart/' + ${categories.images}}"  class="img-fluid px-2 mx-auto">
+                                            <p class="m-0 pt-2 text-muted text-center">[[*{categories.nom}]]</p>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Pick's Today -->
+                        <div class="title d-flex align-items-center py-3">
+                            <h5 class="m-0">Choisissez aujourd'hui</h5>
+                            <a class="ml-auto btn btn-outline-success btn-sm" th:href="@{/listproduit}">voir plus</a>
+                        </div>
+                        <!-- pick today -->
+                        <div class="pick_today">
+                            <div class="row">
+                                <div class="col-6 col-md-3 mb-3" th:each="produit : ${produits}">
+                                    <div class="list-card bg-white h-100 rounded overflow-hidden position-relative shadow-sm">
+                                        <div class="list-card-image">
+                                            <a th:href="@{/find-product/{id}(id = ${produit.id})}" class="text-dark " >
+                                                <div class="member-plan position-absolute"><span class="badge m-3 badge-danger">10%</span></div>
+                                                <div class="p-3">
+                                                    <img th:src="@{'./assets/images/products/' +${produit.images}}" class="img-fluid item-img w-100 mb-3">
+                                                    <h6>[[*{produit.nom}]]</h6>
+                                                    <div class="d-flex align-items-center">
+                                                        <h6 class="price m-0 text-success">$[[*{produit.prixUnitaire}]]</h6>
+                                                        <a data-toggle="collapse" href="#collapseExample1" role="button" aria-expanded="false" aria-controls="collapseExample1" class="btn btn-success btn-sm ml-auto">+</a>
+                                                        <div class="collapse qty_show" id="collapseExample1">
+                                                            <div>
+                                       <span class="ml-auto" href="#">
+                                       <form class="cart-items-number d-flex" th:action="@{/addToCart}" method='POST' >
+                                          <input type="hidden" th:value="${produit.id}" name="id">
+                                          <input type="hidden" th:value="${produit.prixUnitaire}" name="prixUnitaire">
+
+                                          <input type='button' value='-' class='qty minus btn btn-success btn-sm' f='quantit' />
+                                          <input type='text' name='quantity' value='1' class='qty form-control' />
+                                         <input type='submit' value='+'  class='qty plus btn btn-success btn-sm' f='quantit' />
+                                       </form>
+                                       </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<nav th:fragment="navAfterSection"  id="main-nav">
+    <ul class="second-nav">
+        <li><a href="home.html"><i class="icofont-smart-phone mr-2"></i> Home</a></li>
+        <li>
+            <a href="#"><i class="icofont-login mr-2"></i> Authentication</a>
+            <ul>
+                <li><a class="dropdown-item" href="signin.html">Sign In</a></li>
+                <li><a class="dropdown-item" href="signup.html">Sign Up</a></li>
+                <li><a href="verification.html">Verification</a></li>
+            </ul>
+        </li>
+        <li><a class="dropdown-item" href="listing.html">Listing</a></li>
+        <li><a class="dropdown-item" href="product_details.html">Detail</a></li>
+        <li><a class="dropdown-item" href="picks_today.html">Trending</a></li>
+        <li><a class="dropdown-item" href="recommend.html">Recommended</a></li>
+        <li><a class="dropdown-item" href="fresh_vegan.html">Most Popular</a></li>
+        <li><a class="dropdown-item" href="cart.html">Cart</a></li>
+        <li><a class="dropdown-item" href="checkout.html">Checkout</a></li>
+        <li><a class="dropdown-item" href="successful.html">Successful</a></li>
+        <li>
+            <a href="#"><i class="icofont-sub-listing mr-2"></i> My Order</a>
+            <ul>
+                <li><a class="dropdown-item" href="my_order.html">My order</a></li>
+                <li><a class="dropdown-item" href="status_complete.html">Status Complete</a></li>
+                <li><a class="dropdown-item" href="status_onprocess.html">Status on Process</a></li>
+                <li><a class="dropdown-item" href="status_canceled.html">Status Canceled</a></li>
+                <li><a class="dropdown-item" href="review.html">Review</a></li>
+            </ul>
+        </li>
+        <li>
+            <a href="#"><i class="icofont-ui-user mr-2"></i> My Account</a>
+            <ul>
+                <li><a class="dropdown-item" href="my_account.html">My account</a></li>
+                <li><a class="dropdown-item" href="promos.html">Promos</a></li>
+                <li><a class="dropdown-item" href="my_address.html">My address</a></li>
+                <li><a class="dropdown-item" href="terms_conditions.html">Terms & conditions</a></li>
+                <li><a class="dropdown-item" href="help_support.html">Help & support</a></li>
+                <li><a class="dropdown-item" href="help_ticket.html">Help ticket</a></li>
+                <li><a class="dropdown-item" href="signin.html">Logout</a></li>
+            </ul>
+        </li>
+        <li>
+            <a href="#"><i class="icofont-page mr-2"></i> Pages</a>
+            <ul>
+                <li><a class="dropdown-item" href="verification.html">Verification</a></li>
+                <li><a class="dropdown-item" href="promos.html">Promos</a></li>
+                <li><a class="dropdown-item" href="promo_details.html">Promo Details</a></li>
+                <li><a class="dropdown-item" href="terms_conditions.html">Terms & Conditions</a></li>
+                <li><a class="dropdown-item" href="privacy.html">Privacy</a></li>
+                <li><a class="dropdown-item" href="terms&conditions.html">Conditions</a></li>
+                <li><a class="dropdown-item" href="help_support.html">Help Support</a></li>
+                <li><a class="dropdown-item" href="help_ticket.html">Help Ticket</a></li>
+                <li><a class="dropdown-item" href="refund_payment.html">Refund Payment</a></li>
+                <li><a class="dropdown-item" href="faq.html">FAQ</a></li>
+                <li><a class="dropdown-item" href="signin.html">Sign In</a></li>
+                <li><a class="dropdown-item" href="signup.html">Sign Up</a></li>
+                <li><a class="dropdown-item" href="search.html">Search</a></li>
+            </ul>
+        </li>
+        <li>
+            <a href="#"><i class="icofont-link mr-2"></i> Navigation Link Example</a>
+            <ul>
+                <li>
+                    <a href="#">Link Example 1</a>
+                    <ul>
+                        <li>
+                            <a href="#">Link Example 1.1</a>
+                            <ul>
+                                <li><a href="#">Link</a></li>
+                                <li><a href="#">Link</a></li>
+                                <li><a href="#">Link</a></li>
+                                <li><a href="#">Link</a></li>
+                                <li><a href="#">Link</a></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="#">Link Example 1.2</a>
+                            <ul>
+                                <li><a href="#">Link</a></li>
+                                <li><a href="#">Link</a></li>
+                                <li><a href="#">Link</a></li>
+                                <li><a href="#">Link</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li><a href="#">Link Example 2</a></li>
+                <li><a href="#">Link Example 3</a></li>
+                <li><a href="#">Link Example 4</a></li>
+                <li data-nav-custom-content>
+                    <div class="custom-message">
+                        You can add any custom content to your navigation items. This text is just an example.
+                    </div>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <ul class="bottom-nav">
+        <li class="email">
+            <a class="text-success" href="home.html">
+                <p class="h5 m-0"><i class="icofont-home text-success"></i></p>
+                Home
+            </a>
+        </li>
+        <li class="github">
+            <a href="cart.html">
+                <p class="h5 m-0"><i class="icofont-cart"></i></p>
+                CART
+            </a>
+        </li>
+        <li class="ko-fi">
+            <a href="help_ticket.html">
+                <p class="h5 m-0"><i class="icofont-headphone"></i></p>
+                Help
+            </a>
+        </li>
+    </ul>
+</nav>
+<!-- footer -->
+<footer th:fragment="footer" class="section-footer border-top bg-white" >
+    <section class="footer-top py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-inline">
+                    </div>
+                    <form>
+                        <div class="input-group">
+                            <input type="text" placeholder="Email" class="form-control" name="">
+                            <span class="input-group-append">
+                           <button type="submit" class="btn btn-success"> S'abonner</button>
+                           </span>
+                        </div>
+                        <!-- input-group.// -->
+                    </form>
+                </div>
+                <div class="col-md-4 text-md-right">
+                    <a href="#" class="btn btn-icon btn-light"><i class="icofont-facebook"></i></a>
+                    <a href="#" class="btn btn-icon btn-light"><i class="icofont-twitter"></i></a>
+                    <a href="#" class="btn btn-icon btn-light"><i class="icofont-instagram"></i></a>
+                    <a href="#" class="btn btn-icon btn-light"><i class="icofont-youtube"></i></a>
+                </div>
+            </div>
+            <!-- row.// -->
+        </div>
+        <!-- //container -->
+    </section>
+    <!-- footer-top.// -->
+    <section class="footer-main border-top pt-5 pb-4">
+        <div class="container">
+            <div class="row">
+                <aside class="col-md">
+                    <h6 class="title">Produits</h6>
+                    <ul class="list-unstyled list-padding">
+                        <li> <a th:href="@{/listproduit}" class="text-dark">Liste des produits</a></li>
+                        <li> <a href="#" class="text-dark">Detail</a></li>
+                    </ul>
+                </aside>
+                <aside class="col-md">
+                    <h6 class="title">Panier</h6>
+                    <ul class="list-unstyled list-padding">
+                        <li> <a th:href="@{/panier}" class="text-dark">Panier</a></li>
+                    </ul>
+                </aside>
+                <aside class="col-md">
+                    <h6 class="title">Ma commande</h6>
+                    <ul class="list-unstyled list-padding">
+                        <li> <a th:href="@{/commande}" class="text-dark">Ma commande</a></li>
+                    </ul>
+                </aside>
+                <aside class="col-md">
+                    <h6 class="title">Mon compte</h6>
+                    <ul class="list-unstyled list-padding">
+                        <li> <a class="text-dark" href="#"> Termes et conditions</a></li>
+                        <li> <a class="text-dark" href="#"> Support d'aide</a></li>
+                        <li> <a class="text-dark" href="#"> Se déconnecter</a></li>
+                    </ul>
+                </aside>
+            </div>
+            <!-- row.// -->
+        </div>
+        <!-- //container -->
+    </section>
+    <!-- footer-top.// -->
+    <section class="footer-bottom border-top py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <span class="pr-2">© 2021 Vegishop</span>
+                    <span class="pr-2"><a href="privacy.html" class="text-dark">Privacy</a></span>
+                    <span class="pr-2"><a href="terms&conditions.html" class="text-dark">Terms & Conditions</a></span>
+                </div>
+                <div class="col-md-6 text-md-right">
+                    <a href=""><img src="img/appstore.png" height="30"></a>
+                    <a href=""><img src="img/playmarket.png" height="30"></a>
+                </div>
+            </div>
+            <!-- row.// -->
+        </div>
+        <!-- //container -->
+    </section>
+</footer>
+<!-- Bootstrap core JavaScript -->
+
+<div th:fragment="formulaireInscriptioConnexion" class="modal fade right-modal" id="login" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header p-0">
+                <nav class="schedule w-100">
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <a class="nav-link active col-5 py-4" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <p class="mb-0 font-weight-bold">S'identifier</p>
+                        </a>
+                        <a class="nav-link col-5 py-4" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false">
+                            <p class="mb-0 font-weight-bold">S'inscrire</p>
+                        </a>
+                        <a class="nav-link col-2 p-0 d-flex align-items-center justify-content-center" data-dismiss="modal" aria-label="Close">
+                            <h1 class="m-0 h4 text-dark"><i class="icofont-close-line"></i></h1>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            <div class="modal-body p-0">
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                        <div class="osahan-signin p-4 rounded">
+                            <div class="p-2">
+                                <h2 class="my-0">Content de te revoir</h2>
+                                <p class="small mb-4">Connectez-vous pour continuer.</p>
+                                <div th:if="${param.error}">
+                                    <div class="alert alert-danger">
+                                        Email ou  mot de passe invalide.
+                                    </div>
+                                </div>
+                                <form autocomplete="on" action="#" th:action="@{/connecter}" method="POST">
+                                    <div class="form-group">
+                                        <label for="exampleInputEmail1">Email</label>
+                                        <input placeholder="Entrez votre adresse email" name="username" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputPassword1">Mot de passe</label>
+                                        <input placeholder="Entrez votre mot de passe" type="password" name="password" class="form-control" id="exampleInputPassword1">
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-lg rounded btn-block">S'identifier</button>
+                                </form>
+                                <p class="text-center mt-3 mb-0"><a data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false" class="text-dark">Vous n'avez pas de compte ? S'inscrire</a></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                        <div class="osahan-signup bg-white p-4">
+                            <div class="p-2">
+                                <div th:if = "${message}" class="text-center alert-success">
+                                    <h2 class="my-0" th:text="${message}"></h2>
+                                </div>
+                                <p class="small mb-4">Créez un compte pour voir nos meilleurs choix pour vous!</p>
+
+                                <div th:if="${message}">
+                                    <div class="alert alert-info" th:text="${message}">
+                                    </div>
+                                </div>
+                                <form  autocomplete="on" th:action="@{/createUser}"  th:object="${user}" method="POST">
+                                    <div class="form-group">
+                                        <label for="exampleInputName1">Prenom</label>
+                                        <input placeholder="Entrez votre prenom" name="prenom" type="text" class="form-control" id="exampleInputName1" aria-describedby="emailHelp" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputName1">Nom</label>
+                                        <input placeholder="Entrez votre prenom" name="nom" type="text" class="form-control" id="exampleInputName1" aria-describedby="emailHelp" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputName1">Matricule</label>
+                                        <input placeholder="Entrez votre matricule" name="matricule" type="text" class="form-control" id="exampleInputName1" aria-describedby="emailHelp" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputNumber1">Numero de telephone</label>
+                                        <input placeholder="Entrez votre numero de telephone" name="telephone" type="number" class="form-control" id="exampleInputNumber1" aria-describedby="emailHelp" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputEmail1">Email</label>
+                                        <input placeholder="Entrez votre adress email" name="email" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputPassword1">Mot de passe</label>
+                                        <input placeholder="Entrez votre mot de passe" name="password" type="password" class="form-control" id="exampleInputPassword1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputPassword2">Confirmez votre mot de passe</label>
+                                        <input placeholder="Enter Confirmation Password" name="repeatPassword" type="password" class="form-control" id="exampleInputPassword2">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputPassword5">Selectionnez votre ufr</label>
+                                        <select id="exampleInputPassword5" class="form-control" name="ufrs" >
+                                            <option selected>Choose ufr...</option>
+                                            <option th:each="ufr : ${ufrs}" th:text="${ufr.nom}">[[${ufr.nom}]]</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exampleInputPassword6">Selectionnez votre departement</label>
+                                        <select id="exampleInputPassword6" class="form-control" name="departements" >
+                                            <option selected>Choose departement...</option>
+                                            <option th:each="departement : ${departements}" th:text="${departement.nom}">[[${departement.nom}]]</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="exampleInputPassword7">Selectionnez vos roles</label>
+                                        <select id="exampleInputPassword7" class="form-control selectpicker" title="select rol .."  multiple data-actions-box="true" name="role">
+                                            <option th:each="role : ${roles}"  th:text="${role.nom}">[[${role.nom}]]</option>
+                                        </select>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-success rounded btn-lg btn-block">Créer un compte</button>
+                                </form>
+                                <p class="text-center mt-3 mb-0"><a data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true" class="text-dark">Vous avez déjà un compte! S'identifier</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer p-0 border-0">
+                <div class="col-6 m-0 p-0">
+                    <a href="#" class="btn border-top border-right btn-lg btn-block" data-dismiss="modal">Close</a>
+                </div>
+                <div class="col-6 m-0 p-0">
+                    <a href="help_support.html" class="btn border-top btn-lg btn-block">Help</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="script">
+
+<script th:src="@{/vendor/jquery/jquery.min.js}"></script>
+<script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<!-- slick Slider JS-->
+<script type="text/javascript" th:src="@{/vendor/slick/slick.min.js}"></script>
+<!-- Sidebar JS-->
+<script type="text/javascript" th:src="@{/vendor/sidebar/hc-offcanvas-nav.js}"></script>
+<!-- Custom scripts for all pages-->
+<script th:src="@{/js/osahan.js}"></script>
+<script th:src="@{/js/bootstrap-select.min.js}"></script>
+</div>
+
+</body>
+</html>

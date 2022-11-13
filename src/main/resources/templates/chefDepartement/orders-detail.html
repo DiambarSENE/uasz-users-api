@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+
+<head  th:replace="/chefDepartement/fragments :: header">
+</head>
+
+<body>
+
+
+  <!--start wrapper-->
+  <div class="wrapper">
+    <!--start top header-->
+      <header th:replace="/chefDepartement/fragments :: topHeader"></header>
+       <!--end top header-->
+
+       <!--start sidebar -->
+      <aside th:replace="/chefDepartement/fragments ::sidebarWrapper"></aside>
+       <!--start sidebar -->
+
+       <!--start content-->
+          <main class="page-content">
+            <!--breadcrumb-->
+            <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+              <div class="breadcrumb-title pe-3">Commande</div>
+              <div class="ps-3">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">L'ensemble des information </li>
+                  </ol>
+                </nav>
+              </div>
+            </div>
+            <!--end breadcrumb-->
+
+              <div class="card">
+                <div class="card-header py-3"> 
+                  <div class="row g-3 align-items-center">
+                    <div class="col-12 col-lg-4 col-md-6 me-auto">
+                      <h5 class="mb-1">[[*{commandeId?.dateCreation}]]</h5>
+                      <p class="mb-0">Numero commande : # [[*{commandeId?.id}]]</p>
+                    </div>
+                    <div class="col-12 col-lg-3 col-6 col-md-3">
+                      <select class="form-select" name="stat">
+                        <option>Changer Status</option>
+                        <option  th:each="status : ${statusId}" >[[*{status.nom}]]</option>
+                        <!--<option >Awaiting Payment</option>
+                        <option>Confirmed</option>
+                        <option>Shipped</option>
+                        <option>Delivered</option>-->
+                      </select>
+
+                    </div>
+                    <div class="col-12 col-lg-3 col-6 col-md-3">
+                       <button type="button" class="btn btn-primary">Save</button>
+                       <button type="button" class="btn btn-secondary"><i class="bi bi-printer-fill"></i> Print</button>
+                    </div>
+                  </div>
+                 </div>
+                <div class="card-body">
+                    <div class="row row-cols-1 row-cols-xl-2 row-cols-xxl-3">
+                       <div class="col">
+                         <div class="card border shadow-none radius-10">
+                           <div class="card-body">
+                            <div class="d-flex align-items-center gap-3">
+                              <div class="icon-box bg-light-primary border-0">
+                                <i class="bi bi-person text-primary"></i>
+                              </div>
+                              <div class="info">
+                                 <h6 class="mb-2">Information du Client</h6>
+                                  <p class="mb-1"><strong>Prenom et Nom</strong> : [[*{user.prenom}]]    [[*{user.nom}]]</p>
+                                  <p class="mb-1"><strong>Email</strong> : [[*{user.email}]]</p>
+                                  <p class="mb-1"><strong>Telephone</strong> : [[*{user.telephone}]]</p>
+                              </div>
+                           </div>
+                           </div>
+                         </div>
+                       </div>
+                       <div class="col">
+                        <div class="card border shadow-none radius-10">
+                          <div class="card-body">
+                            <div class="d-flex align-items-center gap-3">
+                              <div class="icon-box bg-light-success border-0">
+                                <i class="bi bi-truck text-success"></i>
+                              </div>
+                              <div class="info">
+                                 <h6 class="mb-2">Information commande</h6>
+                                  <p class="mb-1"><strong>Status</strong>  : <strong class="btn alert-success radius-30 px-4">[[*{commandeId?.status?.nom}]]</strong></p>
+                              </div>
+                           </div>
+                           </div>
+                          </div>
+                       </div>
+                      <div class="col">
+                        <div class="card border shadow-none radius-10">
+                          <div class="card-body">
+                            <div class="d-flex align-items-center gap-3">
+                              <div class="icon-box bg-light-danger border-0">
+                                <i class="bi bi-geo-alt text-danger"></i>
+                              </div>
+                              <div class="info">
+                                <h6 class="mb-2">Livrer à</h6>
+                                <p class="mb-1"><strong>Lieu</strong> : Universite Assane SECK</p>
+                                <p class="mb-1"><strong>Adresse</strong> : Diabir, Code Postal 523, <br>Ziguinchor</p>
+                              </div>
+                            </div>
+                          </div>
+                         </div>
+                    </div>
+                  </div><!--end row-->
+
+                  <div class="row">
+                      <div class="col-12 col-lg-8">
+                         <div class="card border shadow-none radius-10">
+                           <div class="card-body">
+                               <div class="table-responsive">
+                                 <table class="table align-middle mb-0">
+                                   <thead class="table-light">
+                                     <tr>
+                                       <th>Produit</th>
+                                       <th>Prix</th>
+                                       <th>Quantite</th>
+                                       <th>Total</th>
+                                      <!-- <th>Status</th>
+                                       <th>Action</th>-->
+                                     </tr>
+                                   </thead>
+                                   <tbody>
+                                     <tr th:each="ligne : ${commandeId.panier.lignes}">
+                                       <td>
+                                         <div class="orderlist" th:each="produit : ${produit}">
+                                          <a class="d-flex align-items-center gap-2" href="javascript:;">
+                                            <div class="product-box" th:if="${produit.id} == ${ligne.prod}">
+                                                <img th:src="@{'../.././assets/images/products/' +${produit.images}}"  alt="">
+                                            </div>
+                                            <div th:if="${produit.id} == ${ligne.prod}">
+                                                <P class="mb-0 product-title"  >[[*{produit.nom}]]</P>
+                                            </div>
+                                           </a>
+                                         </div>
+                                       </td>
+                                       <td th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}">[[*{produit.prixUnitaire}]] Fcf</td>
+                                       <td>[[*{ligne.quantite}]]</td>
+                                       <td>[[*{ligne.total}]]</td>
+                                        <!-- <td><span class="badge rounded-pill alert-success" >[[*{ligne?.status?.nom}]]</span></td>
+                                        <td>
+                                             <div class="d-flex align-items-center gap-3 fs-6">
+                                                 <a th:href="@{/admin/update-ligne/{idLigne}(idLigne=${ligne.id})}" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                             </div>
+                                         </td>-->
+                                     </tr>
+                                   </tbody>
+                                 </table>
+                               </div>
+                           </div>
+                         </div>
+                      </div>
+                  </div><!--end row-->
+
+                </div>
+              </div>
+
+          </main>
+       <!--end page main-->
+
+
+       <!--start overlay-->
+        <div class="overlay nav-toggle-icon"></div>
+       <!--end overlay-->
+
+        <!--Start Back To Top Button-->
+        <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+        <!--End Back To Top Button-->
+      <!--start switcher-->
+      <div th:replace="/chefDepartement/fragments :: switcherBody"></div>
+      <!--end switcher-->
+
+  </div>
+  <!--end wrapper-->
+
+
+  <!-- Bootstrap bundle JS -->
+  <div th:replace="/chefDepartement/fragments :: footerScript"></div>
+
+</body>
+
+</html>
