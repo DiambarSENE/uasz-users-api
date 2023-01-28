@@ -24,11 +24,9 @@ public class RoleController implements RoleApi, RolesApi {
     @PostMapping("/role/createRole")
     @Override
     public ResponseEntity<Void> createRole(@Valid Role role) {
-        log.info("creation d'un nouveau role");
         //TODO: valider la ragle d'affaire
-
         roleService.addRole(role);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @DeleteMapping("/role/delete/{integer}")
@@ -41,11 +39,10 @@ public class RoleController implements RoleApi, RolesApi {
     @GetMapping("/role/listeRole")
     @Override
     public ResponseEntity<List<Role>> getAllRoles() {
-        log.info("retourne une liste de role");
         List<Role> l =  roleService.getAllRole();
         return new ResponseEntity<>(l,HttpStatus.OK);
     }
-   // @GetMapping("/roleName/{nom}")
+    @GetMapping("/roleName/{s}")
     @Override
     public ResponseEntity<List<Role>> getRoleByUserId(@PathVariable String s) {
         roleService.getRoleByName(s);

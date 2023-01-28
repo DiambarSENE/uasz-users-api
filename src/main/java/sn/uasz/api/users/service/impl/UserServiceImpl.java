@@ -16,7 +16,9 @@ import sn.uasz.api.users.mapper.UserMapper;
 import sn.uasz.api.users.service.UserService;
 import sn.uasz.spi.users.model.User;
 
+
 import javax.validation.Valid;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 
@@ -41,20 +43,24 @@ public class UserServiceImpl implements UserService {
 
         UfrDto ufrDto = ufrRepository.findByNom(user.getUfrs());
         DepartementDto departementDto = departementRepository.findByNom(user.getDepartements());
-
         userDto.setUfr(ufrDto);
         userDto.setDepartement(departementDto);
 
         userDto.setRoles( addRoleToUser(user.getRole()) );
 
+        userDto.setDateCreation(asString(new Date()));
         userRepository.save(userDto);
 
+    }
+    private String asString(Date date) {
+        return date != null ? new SimpleDateFormat( "yyyy-MM-dd" )
+                .format( date ) : null;
     }
     private List<RoleDto> addRoleToUser(String roles) {
         String [] cates = roles.split(",");
         List<RoleDto> roleDto = new ArrayList<>();
-        for (String str : cates){
-            RoleDto r = roleRepository.findByNom(str);
+        for (String nom : cates){
+            RoleDto r = roleRepository.findByNom(nom);
             if (r.getNom().isEmpty()){
                 throw new UserNotExistsException("Aucun user n'est disponible");
             }else {
@@ -71,13 +77,7 @@ public class UserServiceImpl implements UserService {
        return userDto;
 
     }
-    /*public UserDto findById(Integer userId) throws UserNotExistsException {
-        Optional<UserDto> optionalUserDto = userRepository.findById(Long.valueOf(userId));
-        if (optionalUserDto.isEmpty()){
-            throw new UserNotExistsException("user id is invalid" + userId);
-        }
-        return optionalUserDto.get();
-    }*/
+
     @Override
     public void deleteUser(Integer userId) {
         userRepository.deleteById(Long.valueOf(userId));
@@ -89,7 +89,6 @@ public class UserServiceImpl implements UserService {
         List<User> users = userMapper.mapToUserList(listUser);
         if(listUser.isEmpty())
           throw new UserNotExistsException("Aucun user n'est disponible");
-        System.out.println("result: =============================================" + users);
         return users;
     }
     @Override
@@ -127,12 +126,56 @@ public class UserServiceImpl implements UserService {
     public UserDto findByEmail(String email) {
         return userRepository.findByEmail(email);
     }
+    @Override
+    public boolean isUniqueEmail(String email) {
+        boolean isUniqueEmail = false;
+        UserDto userEmail = userRepository.findByEmail(email);
+
+        if (userEmail != null){
+                isUniqueEmail = true;
+        }
+        return isUniqueEmail;
+    }
 
     @Override
     public void updateUser(User user) {
-        UserDto userDto = userMapper.mapToUserDto(user);
+
+        UserDto userDto = userRepository.findByid(user.getId());
+        userDto.setNom(user.getNom());
+        userDto.setPrenom(user.getPrenom());
+        userDto.setMatricule(user.getMatricule());
+        userDto.setTelephone(user.getTelephone());
+        userDto.setEmail(user.getEmail());
+        userDto.setDateCreation(asString(new Date()));
+
+        if (user.getPassword().isEmpty()){
+            userDto.setPassword(userDto.getPassword());
+        } else {
+            userDto.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+        UfrDto ufrDto = ufrRepository.findByNom(user.getUfrs());
+        if (ufrDto == null || userDto.getUfr() != null){
+                ufrDto = ufrRepository.findByNom(userDto.getUfr().getNom());
+                userDto.setUfr(ufrDto);
+        }else {
+            userDto.setUfr(ufrDto);
+        }
+        DepartementDto departementDto = departementRepository.findByNom(user.getDepartements()) ;
+        if (departementDto == null || userDto.getDepartement() != null){
+                departementDto = departementRepository.findByNom(userDto.getDepartement().getNom());
+                userDto.setDepartement(departementDto);
+        }else {
+            departementDto = departementRepository.findByNom(user.getDepartements());
+            userDto.setDepartement(departementDto);
+        }
+        if (user.getRole() != null){
+            userDto.setRoles( addRoleToUser(user.getRole()) );
+        }
+
+
         userRepository.save(userDto);
     }
+
     @Override
     public UserDto findByMatricule(String matricule) {
         return userRepository.findByMatricule(matricule);

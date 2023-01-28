@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="en" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
 
 <head  th:replace="/chefDepartement/fragments :: header">
 </head>
 
 <body>
-
 
   <!--start wrapper-->
   <div class="wrapper">
@@ -21,13 +20,13 @@
           <main class="page-content">
             <!--breadcrumb-->
             <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-              <div class="breadcrumb-title pe-3">Commande</div>
+              <div class="breadcrumb-title pe-3">Gestion des commandes</div>
               <div class="ps-3">
                 <nav aria-label="breadcrumb">
                   <ol class="breadcrumb mb-0 p-0">
                     <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
                     </li>
-                    <li class="breadcrumb-item active" aria-current="page">L'ensemble des information </li>
+                    <li class="breadcrumb-item active" aria-current="page">Gestion des Commandes</li>
                   </ol>
                 </nav>
               </div>
@@ -37,25 +36,32 @@
               <div class="card">
                 <div class="card-header py-3"> 
                   <div class="row g-3 align-items-center">
-                    <div class="col-12 col-lg-4 col-md-6 me-auto">
-                      <h5 class="mb-1">[[*{commandeId?.dateCreation}]]</h5>
-                      <p class="mb-0">Numero commande : # [[*{commandeId?.id}]]</p>
-                    </div>
-                    <div class="col-12 col-lg-3 col-6 col-md-3">
-                      <select class="form-select" name="stat">
-                        <option>Changer Status</option>
-                        <option  th:each="status : ${statusId}" >[[*{status.nom}]]</option>
-                        <!--<option >Awaiting Payment</option>
-                        <option>Confirmed</option>
-                        <option>Shipped</option>
-                        <option>Delivered</option>-->
-                      </select>
+                      <form class="row g-3"  th:action="@{/editOrder}"  method="POST" th:Object="${commandeId}">
+                   <div class="col-12 col-lg-3 col-6 col-md-3">
+                           <div class="col-12">
+                               <input type="hidden" class="form-control" th:field="*{id}">
+                           </div>
+                           <div class="col-12">
+                               <input type="hidden" class="form-control" th:field="*{dateCreation}">
+                           </div>
+                           <div class="col-12">
+                               <input type="hidden" class="form-control" th:field="*{userEmail}">
+                           </div>
+                           <div class="col-12">
+                               <input type="hidden" class="form-control" th:field="*{panier.id}">
+                           </div>
+                          <select class="form-select" name="statusNom">
+                            <option>Changer Status</option>
+                            <option th:each="status : ${statusId}" th:text="${status.nom}">[[*{status.nom}]]</option>
+                          </select>
 
                     </div>
                     <div class="col-12 col-lg-3 col-6 col-md-3">
-                       <button type="button" class="btn btn-primary">Save</button>
-                       <button type="button" class="btn btn-secondary"><i class="bi bi-printer-fill"></i> Print</button>
-                    </div>
+                      <button type="submit" class="btn btn-primary">Save</button>
+
+                       <!--<button type="button" class="btn btn-secondary"><i class="bi bi-printer-fill"></i> Print</button>-->
+                    </div> </form>
+
                   </div>
                  </div>
                 <div class="card-body">
@@ -65,10 +71,10 @@
                            <div class="card-body">
                             <div class="d-flex align-items-center gap-3">
                               <div class="icon-box bg-light-primary border-0">
-                                <i class="bi bi-person text-primary"></i>
+                                <i class="bi text-primary"></i>
                               </div>
                               <div class="info">
-                                 <h6 class="mb-2">Information du Client</h6>
+                                 <!--<h6 class="mb-2">Information du Client</h6>-->
                                   <p class="mb-1"><strong>Prenom et Nom</strong> : [[*{user.prenom}]]    [[*{user.nom}]]</p>
                                   <p class="mb-1"><strong>Email</strong> : [[*{user.email}]]</p>
                                   <p class="mb-1"><strong>Telephone</strong> : [[*{user.telephone}]]</p>
@@ -82,10 +88,11 @@
                           <div class="card-body">
                             <div class="d-flex align-items-center gap-3">
                               <div class="icon-box bg-light-success border-0">
-                                <i class="bi bi-truck text-success"></i>
+                                <i class="bi  text-success"></i>
                               </div>
                               <div class="info">
-                                 <h6 class="mb-2">Information commande</h6>
+                                 <!--<h6 class="mb-2">Information commande</h6>-->
+                                  <p class="mb-1"><strong>Date commande</strong>  :[[*{commandeId?.dateCreation}]]</p>
                                   <p class="mb-1"><strong>Status</strong>  : <strong class="btn alert-success radius-30 px-4">[[*{commandeId?.status?.nom}]]</strong></p>
                               </div>
                            </div>
@@ -97,10 +104,10 @@
                           <div class="card-body">
                             <div class="d-flex align-items-center gap-3">
                               <div class="icon-box bg-light-danger border-0">
-                                <i class="bi bi-geo-alt text-danger"></i>
+                                <i class="bi  text-danger"></i>
                               </div>
                               <div class="info">
-                                <h6 class="mb-2">Livrer à</h6>
+                               <!-- <h6 class="mb-2">UASZ/DI</h6>-->
                                 <p class="mb-1"><strong>Lieu</strong> : Universite Assane SECK</p>
                                 <p class="mb-1"><strong>Adresse</strong> : Diabir, Code Postal 523, <br>Ziguinchor</p>
                               </div>
@@ -111,7 +118,7 @@
                   </div><!--end row-->
 
                   <div class="row">
-                      <div class="col-12 col-lg-8">
+                      <div class="col-12 col-lg-12">
                          <div class="card border shadow-none radius-10">
                            <div class="card-body">
                                <div class="table-responsive">
@@ -119,11 +126,12 @@
                                    <thead class="table-light">
                                      <tr>
                                        <th>Produit</th>
+                                        <th>Categorie</th>
                                        <th>Prix</th>
                                        <th>Quantite</th>
                                        <th>Total</th>
-                                      <!-- <th>Status</th>
-                                       <th>Action</th>-->
+                                       <!--<th>Status</th>-->
+                                       <th>Action</th>
                                      </tr>
                                    </thead>
                                    <tbody>
@@ -132,7 +140,7 @@
                                          <div class="orderlist" th:each="produit : ${produit}">
                                           <a class="d-flex align-items-center gap-2" href="javascript:;">
                                             <div class="product-box" th:if="${produit.id} == ${ligne.prod}">
-                                                <img th:src="@{'../.././assets/images/products/' +${produit.images}}"  alt="">
+                                                <img th:src="@{'./assets/images/products/' +${produit.images}}"  alt="">
                                             </div>
                                             <div th:if="${produit.id} == ${ligne.prod}">
                                                 <P class="mb-0 product-title"  >[[*{produit.nom}]]</P>
@@ -140,15 +148,23 @@
                                            </a>
                                          </div>
                                        </td>
-                                       <td th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}">[[*{produit.prixUnitaire}]] Fcf</td>
-                                       <td>[[*{ligne.quantite}]]</td>
-                                       <td>[[*{ligne.total}]]</td>
-                                        <!-- <td><span class="badge rounded-pill alert-success" >[[*{ligne?.status?.nom}]]</span></td>
+                                       <td th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}">
+                                           <div th:each="categori : ${categorie}" th:if="${categori.id} == ${produit.categorie.id}">
+                                               <P>[[*{categori.nom}]]</P>
+                                           </div>
+
+                                       </td>
+                                       <td th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}">[[*{produit.prixUnitaire}]] FCFA</td>
+                                       <td>[[*{ligne.quantite}]] x</td>
+                                       <td>[[*{ligne.total}]] FCFA</td>
+                                        <!-- <td><span class="badge rounded-pill alert-success" >[[*{ligne?.status?.nom}]]</span></td>-->
                                         <td>
                                              <div class="d-flex align-items-center gap-3 fs-6">
-                                                 <a th:href="@{/admin/update-ligne/{idLigne}(idLigne=${ligne.id})}" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                                 <a th:href="@{/chefDepartement/update-ligne/{idLigne}(idLigne=${ligne.id})}" data-bs-target="#ligneModal" class="text-warning ligneButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                                 <a  th:href="@{/chefDepartement/delete-ligne/{id}(id=${ligne.id})}"  data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+
                                              </div>
-                                         </td>-->
+                                         </td>
                                      </tr>
                                    </tbody>
                                  </table>
@@ -179,6 +195,47 @@
   </div>
   <!--end wrapper-->
 
+  <div class="modal fade" id="ligneModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title" id="exampleModalLabel">Modifier quantité commande</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+              </div>
+              <form th:action="@{/editLigne}" method="POST">
+                  <div class="modal-body">
+                      <div class="form-group">
+                          <label for="idEdit" class="col-form-label">Id:</label>
+                          <input type="number" class="form-control" id="idEdit" name="id" readonly>
+                      </div>
+                      <div class="form-group">
+                          <label for="prodEdit" class="col-form-label">Nom produit:</label>
+                          <input type="text" class="form-control" id="prodEdit" name="prod" readonly>
+                      </div>
+                      <div class="form-group">
+                          <label for="totalEdit" class="col-form-label">Total</label>
+                          <input type="number" class="form-control" id="totalEdit" name="total" readonly>
+                      </div>
+                      <div class="form-group">
+                          <label for="quantiteEdit" class="col-form-label">Modifier la quantite</label>
+                          <input type="number" class="form-control"  id="quantiteEdit" name="quantite">
+                      </div>
+                      <div class="form-group">
+                          <input type="hidden" class="form-control"  id="statusEdit" name="statusNom">
+                      </div>
+                  </div>
+                  <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                      <button type="submit" class="btn btn-primary">Modifier</button>
+                  </div>
+              </form>
+
+          </div>
+      </div>
+  </div>
+  <div th:replace="/chefDepartement/fragments :: modalDelete"></div>
 
   <!-- Bootstrap bundle JS -->
   <div th:replace="/chefDepartement/fragments :: footerScript"></div>

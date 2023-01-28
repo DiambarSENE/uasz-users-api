@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
 
 <head  th:replace="/responsableMatiere/fragments :: header">
 </head>
@@ -21,54 +21,36 @@
           <main class="page-content">
             <!--breadcrumb-->
             <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-              <div class="breadcrumb-title pe-3">Departement : </div>
+              <div class="breadcrumb-title pe-3">Responsable Matiere</div>
               <div class="ps-3">
                 <nav aria-label="breadcrumb">
                   <ol class="breadcrumb mb-0 p-0">
                     <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
                     </li>
-                    <li class="breadcrumb-item active" aria-current="page">Liste des commandes</li>
+                    <li class="breadcrumb-item active" aria-current="page">Gestion des commandes</li>
                   </ol>
                 </nav>
               </div>
             </div>
             <!--end breadcrumb-->
-
               <div class="row">
                  <div class="col-12 col-lg-9 d-flex">
                    <div class="card w-100">
                     <div class="card-header py-3">
                       <div class="row g-3">
-                        <div class="col-lg-4 col-md-6 me-auto">
-                          <div class="ms-auto position-relative">
-                            <div class="position-absolute top-50 translate-middle-y search-icon px-3"><i class="bi bi-search"></i></div>
-                            <input class="form-control ps-5" type="text" placeholder="search produts">
+                          <div class="col-lg-4 col-6 col-md-3">
+                              <a th:href="@{'/responsableMatiere/export-to-csv'}"  class="btn btn-secondary"><i class="bi bi-printer-fill"></i>Import csv</a>
                           </div>
-                        </div>
-                        <div class="col-lg-2 col-6 col-md-3">
-                          <select class="form-select">
-                            <option>Status</option>
-                            <option>Active</option>
-                            <option>Disabled</option>
-                            <option>Pending</option>
-                            <option>Show All</option>
-                          </select>
-                        </div>
-                        <div class="col-lg-2 col-6 col-md-3">
-                          <select class="form-select">
-                            <option>Show 10</option>
-                            <option>Show 30</option>
-                            <option>Show 50</option>
-                          </select>
-                        </div>
                       </div>
                      </div>
                      <div class="card-body">
+                         <h4 class="breadcrumb-item active">Nombre de commande : [[${commandes.size()}]]</h4>
                        <div class="table-responsive">
-                         <table class="table align-middle">
+                         <table class="table align-middle" id="myTable">
                            <thead class="table-light">
                              <tr>
                                <th>ID</th>
+                               <th>Departement</th>
                                <th>User email</th>
                                <th>Numero panier</th>
                                <th>Status</th>
@@ -78,7 +60,8 @@
                            </thead>
                            <tbody>
                              <tr th:each="commande : ${commandes}">
-                               <td>#[[*{commande.id}]]</td>
+                               <td>[[*{commande.id}]]</td>
+                                <td>[[*{commande.departement}]]</td>
                                <td>[[*{commande.userEmail}]]</td>
                                <td>[[*{commande?.panier?.id}]]</td>
                                <td><span class="badge rounded-pill alert-success" >[[*{commande?.status?.nom}]]</span></td>
@@ -86,69 +69,90 @@
                                <td>
                                 <div class="d-flex align-items-center gap-3 fs-6">
                                   <a th:href="@{/responsableMatiere/orders-detail/{id}(id=${commande.id})}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                                <!--  <a th:href="@{/responsableMatiere/update-orders/{id}(id=${commande.id})}" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                                  <a th:href="@{/responsableMatiere/delete-commande/{id}(id=${commande.id})}" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                                -->
+                                  <!--<a th:href="@{/responsableMatiere/update-orders/{id}(id=${commande.id})}" data-bs-target="#updateModalCom" class="text-warning updateButonCom" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>-->
+                                     <!--    <a th:href="@{/responsableMatiere/delete-commande/{id}(id=${commande.id})}" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                    -->
                                 </div>
                                </td>
                              </tr>
                            </tbody>
                          </table>
                        </div>
-                       <nav class="float-end" aria-label="Page navigation">
-                        <ul class="pagination">
-                          <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                          <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                          <li class="page-item"><a class="page-link" href="#">2</a></li>
-                          <li class="page-item"><a class="page-link" href="#">3</a></li>
-                          <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                        </ul>
-                      </nav>
                      </div>
                    </div>
                  </div>
                  <div class="col-12 col-lg-3 d-flex">
                   <div class="card w-100">
                     <div class="card-header py-3">
-                      <h5 class="mb-0">Filter by</h5>
+                      <h5 class="mb-0">Filtre commande par ufr/departement</h5>
                     </div>
                     <div class="card-body">
-                      <form class="row g-3">
+                      <form class="row g-3" method="get" th:action="@{/responsableMatiere/list-orders}">
                         <div class="col-12">
-                          <label class="form-label">Order ID</label>
-                          <input type="text" class="form-control" placeholder="Order ID">
+                          <label for="departement" class="form-label">Nom departement</label>
+                            <select id = "departement" name="nomDepartement" class="form-select" >
+                                <option></option>
+                                <option class="form-control" th:each="departement : ${listDepartement}" >[[*{departement.nom}]]</option>
+                            </select>
                         </div>
-                        <div class="col-12">
-                         <label class="form-label">Customer</label>
-                         <input type="text" class="form-control" placeholder="Customer name">
-                       </div>
-                       <div class="col-12">
-                         <label class="form-label">Order Status</label>
-                         <select class="form-select">
-                           <option>Published</option>
-                           <option>Draft</option>
-                         </select> 
-                       </div>
-                       <div class="col-12">
-                        <label class="form-label">Total</label>
-                        <input type="text" class="form-control">
-                       </div>
-                       <div class="col-12">
-                        <label class="form-label">Date Added</label>
-                        <input type="date" class="form-control">
-                       </div>
-                       <div class="col-12">
-                        <label class="form-label">Date Modified</label>
-                        <input type="date" class="form-control">
-                       </div>
                        <div class="col-12">
                          <div class="d-grid">
-                           <button class="btn btn-primary">Filter Product</button>
+                             <button class="btn btn-primary" type="submit">Filtre departement</button>
                          </div>
                        </div>
                       </form>
                     </div>
-                  </div>
+                     <div class="card-body">
+                          <form class="row g-3" method="get" th:action="@{/responsableMatiere/list-orders}">
+                              <div class="col-12">
+                                  <label for="ufr" class="form-label">Nom ufr</label>
+                                  <select id="ufr" class="form-select" name="ufrId">
+                                      <option></option>
+                                      <option th:each="ufr : ${listUfr}" th:value="${ufr.id}">[[${ufr.nom}]]</option>
+                                  </select>
+                              </div>
+                              <div class="col-12">
+                                  <div class="d-grid">
+                                      <button class="btn btn-primary" type="submit">Filtre par ufr</button>
+                                  </div>
+                              </div>
+                          </form>
+                      </div>
+
+                     <div class="card-header py-3">
+                         <h5 class="mb-0">Exporter en csv par ufr/departement</h5>
+                     </div>
+                     <div class="card-body">
+                         <form class="row g-3" method="get" th:action="@{responsableMatiere/export-to-csv}">
+                             <div class="col-12">
+                                 <label for="departement" class="form-label">Departement</label>
+                                 <select id = "departement" name="nomDepartement" class="form-select" >
+                                     <option class="form-control" th:each="departement : ${listDepartement}" >[[*{departement.nom}]]</option>
+                                 </select>
+                             </div>
+                             <div class="col-12">
+                                 <div class="d-grid">
+                                     <button class="btn btn-secondary" type="submit">Export csv</button>
+                                 </div>
+                             </div>
+                         </form>
+                     </div>
+                     <div class="card-body">
+                         <form class="row g-3" method="get" th:action="@{/responsableMatiere/export-to-csv}">
+                             <div class="col-12">
+                                 <label for="ufr" class="form-label">Ufr</label>
+                                 <select id="ufr" class="form-select" name="ufrId">
+                                     <option th:each="ufr : ${listUfr}" th:value="${ufr.id}">[[${ufr.nom}]]</option>
+                                 </select>
+                             </div>
+                             <div class="col-12">
+                                 <div class="d-grid">
+                                     <button class="btn btn-secondary" type="submit">Export en csv</button>
+                                 </div>
+                             </div>
+                         </form>
+                     </div>
+                     </div>
                 </div>
               </div><!--end row-->
 
@@ -172,8 +176,60 @@
 
 
   <!-- Bootstrap bundle JS -->
-  <div th:replace="/responsableMatiere/fragments :: footerScript"></div>
 
+  <div class="modal fade" id="updateModalCom" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title" id="exampleModalLabel">Modifier Status Commande</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                  </button>
+              </div>
+              <form th:action="@{/editOrdeByRes}" method="POST">
+                  <div class="modal-body">
+                      <div class="form-group">
+                          <input type="hidden" class="form-control" id="idEdit" name="id" readonly>
+                      </div>
+                      <div class="form-group">
+                          <label for="nomDepartement" class="col-form-label">Departement:</label>
+                          <input type="text" class="form-control" id="nomDepartement" name="departement" readonly>
+                      </div>
+                      <div class="form-group">
+                          <label for="nomDateCreation" class="col-form-label">Date commande:</label>
+                          <input type="text" class="form-control" id="nomDateCreation" name="dateCreation">
+                      </div>
+                      <div class="form-group">
+                          <label for="nomEmail" class="col-form-label">Email:</label>
+                          <input type="text" class="form-control" id="nomEmail"  name="userEmail" readonly>
+                      </div>
+                      <div class="form-group">
+                          <input type="hidden" class="form-control" id="nomPanier" readonly>
+                      </div>
+                      <div class="form-group">
+
+                          <label class="form-label">Changer Status</label>
+                          <select class="form-select" name="statusNom">
+                              <option  th:each="status : ${statusList}" th:text="${status.nom}" id="nomStatus">[[*{status.nom}]]</option>
+                          </select>
+                      </div>
+                  </div>
+                  <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                      <button type="submit" class="btn btn-primary">Modifier</button>
+                  </div>
+              </form>
+
+          </div>
+      </div>
+  </div>
+
+  <div th:replace="/responsableMatiere/fragments :: footerScript"></div>
+  <script>
+    $(document).ready( function () {
+    $('#myTable').DataTable();
+    } );
+  </script>
 
 </body>
 

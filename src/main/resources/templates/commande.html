@@ -1,63 +1,46 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="/fragments :: head">
 </head>
    <body class="fixed-bottom-padding">
       <div th:replace="/fragments :: top-bar"></div>
+      <div th:replace="/fragments :: border-bottom"></div>
       <div th:replace="/fragments :: top-wrapper"></div>
       <!-- Nav bar -->
       <div th:fragment="top-navBar" class="bg-white shadow-sm osahan-main-nav">
          <nav class="navbar navbar-expand-lg navbar-light bg-white osahan-header py-0 container">
-            <a class="navbar-brand mr-0" href="home.html"><img class="img-fluid logo-img " src="img/logo.png"></a>
+            <a class="navbar-brand mr-0" th:href="@{/home}"><img class="img-fluid logo-img " src="img/logo.png"></a>
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                <span class="navbar-toggler-icon"></span>
             </button>
 
+            <div class="ml-auto d-flex align-items-center">
+               <div class="dropdown mr-3" th:if="${userLogin} != null">
+                  <a href="#" class="dropdown-toggle text-dark" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                     <img src="img/defaultUser.png" class="img-fluid rounded-circle header-user mr-2"> [[*{userLogin}]]
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-right top-profile-drop" aria-labelledby="dropdownMenuButton">
+                     <a class="dropdown-item" th:href="@{/profile}">Profile</a>
+                     <a class="dropdown-item" th:href="@{/logout}">Deconnexion</a>
+                  </div>
+               </div>
+            </div>
          </nav>
          <!-- Menu bar -->
          <div class="bg-color-head">
             <div class="container menu-bar d-flex align-items-center">
                <ul class="list-unstyled form-inline mb-0">
                   <li class="nav-item active">
-                     <a class="nav-link text-white pl-0" href="home.html">Home <span class="sr-only">(current)</span></a>
+                     <a class="nav-link text-white pl-0" th:href="@{/home}">Home <span class="sr-only">(current)</span></a>
                   </li>
                   <li class="nav-item dropdown">
-                     <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        Produits
-                     </a>
-                     <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                        <a class="dropdown-item" th:href="@{/listproduit}">Liste des produits</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#">Detail</a>
-                     </div>
+                     <a class="nav-link text-white pl-0" th:href="@{/listproduit}">Produits </a>
                   </li>
                   <li class="nav-item dropdown">
-                     <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        Panier
-                     </a>
-                     <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                        <a class="dropdown-item" th:href="@{/panier}">Panier</a>
-                     </div>
+                     <a class="nav-link text-white pl-0" th:href="@{/cart}">Panier </a>
                   </li>
                   <li class="nav-item dropdown">
-                     <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        My Order
-                     </a>
-                     <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                        <a class="dropdown-item" th:href="@{/commande}">Ma Commande</a>
-                     </div>
-                  </li>
-                  <li class="nav-item dropdown">
-                     <a class="nav-link text-white dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        Pages
-                     </a>
-                     <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                        <a class="dropdown-item" href="terms_conditions.html">termes et conditions</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" data-toggle="modal" data-target="#login">S'identifier</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" data-toggle="modal" data-target="#login">S'inscrire</a>
-                     </div>
+                     <a class="nav-link text-white pl-0" th:href="@{/commande}">Ma Commande</a>
                   </li>
                </ul>
 
@@ -72,78 +55,101 @@
                <div class="col-md-3">
                   <ul class="nav nav-tabs custom-tabs border-0 flex-column bg-white rounded overflow-hidden shadow-sm p-2 c-t-order" id="myTab" role="tablist">
                      <li class="nav-item" role="presentation">
-                        <a class="nav-link border-0 text-dark py-3 active" id="completed-tab" data-toggle="tab" href="#completed" role="tab" aria-controls="completed" aria-selected="true">
-                        <i class="icofont-check-alt mr-2 text-success mb-0"></i> Completed</a>
+                        <a class="nav-link border-0 text-dark py-3 active" id="progress-tab"  data-toggle="tab" href="#progress" role="tab" aria-controls="progress"  aria-selected="true">
+                        <i class="icofont-wall-clock mr-2 text-warning mb-0"  ></i>En Cours</a>
                      </li>
                      <li class="nav-item border-top" role="presentation">
-                        <a class="nav-link border-0 text-dark py-3" id="progress-tab" data-toggle="tab" href="#progress" role="tab" aria-controls="progress" aria-selected="false">
-                        <i class="icofont-wall-clock mr-2 text-warning mb-0"></i> On Progress</a>
+                        <a class="nav-link border-0 text-dark py-3"  id="completed-tab" data-toggle="tab"  href="#completed"  role="tab" aria-controls="completed"  aria-selected="false">
+                        <i class="icofont-check-alt mr-2 text-success mb-0"></i>Confirmer</a>
                      </li>
                      <li class="nav-item border-top" role="presentation">
                         <a class="nav-link border-0 text-dark py-3" id="canceled-tab" data-toggle="tab" href="#canceled" role="tab" aria-controls="canceled" aria-selected="false">
-                        <i class="icofont-close-line mr-2 text-danger mb-0"></i> Canceled</a>
+                        <i class="icofont-close-line mr-2 text-danger mb-0"></i> Non valider</a>
                      </li>
                   </ul>
                </div>
                <div class="tab-content col-md-9" id="myTabContent">
-                  <div class="tab-pane fade show active" id="completed" role="tabpanel" aria-labelledby="completed-tab">
+                  <div class="tab-pane fade show active" id="progress" role="tabpanel" aria-labelledby="completed-tab">
                      <div class="order-body" >
-                        <div class="pb-3" th:each="commande : ${commandeId}" th:field="${commande?.id}">
-                           <a href="#" class="text-decoration-none text-dark" >
+                        <div class="pb-3" th:each="commande : ${commandeId}" th:field="${commande?.id}" th:if="${commande?.status?.nom == 'en cours'}">
+                           <a class="text-decoration-none text-dark" >
                               <div class="p-3 rounded shadow-sm bg-white" >
                                  <div class="d-flex align-items-center mb-3" >
                                     <p class="bg-success text-white py-1 px-2 mb-0 rounded small" th:if="${commande?.status?.nom} == 'confirmer'">[[*{commande?.status?.nom}]]</p>
-                                    <p class="bg-warning  text-white py-1 px-2 mb-0 rounded small" th:if="${commande?.status?.nom} == 'en cours'">[[*{commande?.status?.nom}]]</p>
+                                    <p class="bg-warning  text-white py-1 px-2 mb-0 rounded small" th:if="${commande?.status?.nom} == 'en cours'">[[*{commande?.status?.nom}]] </p><span class="text-success font-weight-bold"> [[*{commande?.specifique}]]</span>
                                     <p class="bg-danger text-white py-1 px-2 mb-0 rounded small" th:if="${commande?.status?.nom} == 'annuler'">[[*{commande?.status?.nom}]]</p>
                                     <p class="text-muted ml-auto small mb-0"><i class="icofont-clock-time"></i>[[*{commande?.dateCreation}]]</p>
                                  </div>
-                                 <div class="d-flex"  th:each="ligne : ${commande.panier.lignes}">
-                                    <p class="text-muted m-0" >Produit<br>
-                                       <span class="text-dark font-weight-bold" th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}" >[[*{produit.nom}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Status produit<br>
-                                       <span class="text-success font-weight-bold">[[*{ligne?.status?.nom}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Quantite<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne.quantite}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Prix unitaire<br>
-                                       <span class="text-dark font-weight-bold" th:each="produit : ${produit}"  th:if="${produit.id} == ${ligne.prod}">[[*{produit.prixUnitaire}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Total<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne.total}]] Fcf</span>
-                                    </p>
+                                 <table class="table align-middle">
+                                    <thead class="table-light">
+                                    <tr>
+                                       <th>Produit</th>
+                                       <th>Status</th>
+                                       <th>Quantite</th>
+                                       <th>Prix unitaire</th>
+                                       <th>Total</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="ligne : ${commande.panier.lignes}" >
+
+                                       <td class="productlist" th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}">
+                                          <a class="d-flex align-items-center gap-2" >
+                                             <div class="product-box">
+                                                <img th:src="@{'./assets/images/products/' +${produit.images}}" alt="" width="50" height="50">
+                                             </div>
+                                             <div>
+                                                <h6 class="text-dark font-weight-bold">[[*{produit.nom}]]</h6>
+                                             </div>
+                                          </a>
+                                       </td>
+                                       <td>  <span class="text-success font-weight-bold">[[*{ligne?.status?.nom}]]</span></td>
+                                       <td> <span class="text-dark font-weight-bold">[[*{ligne.quantite}]] x</span></td>
+                                       <td th:each="produit : ${produit}"  th:if="${produit.id} == ${ligne.prod}"> <span class="text-dark font-weight-bold">[[*{produit.prixUnitaire}]] FCFA</span></td>
+                                       <td> <span class="text-dark font-weight-bold">[[*{ligne.total}]] FCFA</span></td>
+                                    </tr>
+                                    </tbody>
+                                 </table>
+                                 <div class="d-flex align-items-center mb-3">
+                                    <p class="text-muted ml-auto small m-0">Total commande : [[*{commande?.panier.total}]] FCFA</p>
                                  </div>
                               </div>
                            </a>
                         </div>
                      </div>
                   </div>
-                  <div class="tab-pane fade" id="progress" role="tabpanel" aria-labelledby="progress-tab">
+                  <div class="tab-pane fade" id="completed" role="tabpanel" aria-labelledby="progress-tab">
                      <div class="order-body">
-                        <div class="pb-3" th:each="commande : ${commandeId}" th:field="${commande?.id}" th:if="${commande?.status?.nom} == 'en cours'">
-                           <a href="#" class="text-decoration-none text-dark">
+                        <div class="pb-3" th:each="commande : ${commandeId}" th:field="${commande?.id}" th:if="${commande?.status?.nom == 'confirmer'}">
+                           <a class="text-decoration-none text-dark">
                               <div class="p-3 rounded shadow-sm bg-white">
                                  <div class="d-flex align-items-center mb-3">
-                                    <p class="bg-warning text-white py-1 px-2 rounded small m-0">[[*{commande?.status?.nom}]]</p>
+                                    <p class="bg-warning text-white py-1 px-2 rounded small m-0">[[*{commande?.status?.nom}]] </p><span class="text-success font-weight-bold"> [[*{commande?.specifique}]]</span>
                                     <p class="text-muted ml-auto small m-0"><i class="icofont-clock-time"></i> [[*{commande?.dateCreation}]]</p>
                                  </div>
-                                 <div class="d-flex" th:each="ligne : ${commande.panier.lignes}">
-                                    <p class="text-muted m-0" >Produit<br>
-                                       <span class="text-dark font-weight-bold" th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}" >[[*{produit.nom}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Status produit<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne?.status?.nom}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Quantite<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne.quantite}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Prix unitaire<br>
-                                       <span class="text-dark font-weight-bold" th:each="produit : ${produit}"  th:if="${produit.id} == ${ligne.prod}">[[*{produit.prixUnitaire}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Total<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne.total}]] Fcf</span>
-                                    </p>
+
+                                 <table class="table align-middle">
+                                    <thead class="table-light">
+                                    <tr>
+                                       <th>Produit</th>
+                                       <th>Status</th>
+                                       <th>Quantite</th>
+                                       <th>Prix unitaire</th>
+                                       <th>Total</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="ligne : ${commande.panier.lignes}" >
+                                       <td th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}" ><span class="text-dark font-weight-bold">[[*{produit.nom}]]</span></td>
+                                       <td>  <span class="text-success font-weight-bold">[[*{ligne?.status?.nom}]]</span></td>
+                                       <td> <span class="text-dark font-weight-bold">[[*{ligne.quantite}]] x</span></td>
+                                       <td th:each="produit : ${produit}"  th:if="${produit.id} == ${ligne.prod}"> <span class="text-dark font-weight-bold">[[*{produit.prixUnitaire}]] FCFA</span></td>
+                                       <td> <span class="text-dark font-weight-bold">[[*{ligne.total}]] FCFA</span></td>
+                                    </tr>
+                                    </tbody>
+                                 </table>
+                                 <div class="d-flex align-items-center mb-3">
+                                      <p class="text-muted ml-auto small m-0"> Total commande : [[*{commande?.panier.total}]] FCFA</p>
                                  </div>
                               </div>
                            </a>
@@ -152,36 +158,43 @@
                   </div>
                   <div class="tab-pane fade" id="canceled" role="tabpanel" aria-labelledby="canceled-tab">
                      <div class="order-body">
-                        <div class="pb-3" th:each="commande : ${commandeId}" th:field="${commande?.id}" th:if="${commande?.status?.nom} == 'annuler'">
+                        <div class="pb-3" th:each="commande : ${commandeId}" th:field="${commande?.id}" th:if="${commande?.status?.nom == 'non valider'}">
                            <a href="#" class="text-decoration-none text-dark">
                               <div class="p-3 rounded shadow-sm bg-white">
                                  <div class="d-flex align-items-center mb-3">
-                                    <p class="bg-warning text-white py-1 px-2 rounded small m-0">[[*{commande?.status?.nom}]]</p>
+                                    <p class="bg-warning text-white py-1 px-2 rounded small m-0">[[*{commande?.status?.nom}]] </p><span class="text-success font-weight-bold">[[*{commande?.specifique}]]</span>
                                     <p class="text-muted ml-auto small m-0"><i class="icofont-clock-time"></i> [[*{commande?.dateCreation}]]</p>
                                  </div>
-                                 <div class="d-flex" th:each="ligne : ${commande.panier.lignes}">
-                                    <p class="text-muted m-0" >Produit<br>
-                                       <span class="text-dark font-weight-bold" th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}" >[[*{produit.nom}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Status produit<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne?.status?.nom}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Quantite<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne.quantite}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Prix unitaire<br>
-                                       <span class="text-dark font-weight-bold" th:each="produit : ${produit}"  th:if="${produit.id} == ${ligne.prod}">[[*{produit.prixUnitaire}]]</span>
-                                    </p>
-                                    <p class="text-muted m-0 ml-auto">Total<br>
-                                       <span class="text-dark font-weight-bold">[[*{ligne.total}]] Fcf</span>
-                                    </p>
+                                 <table class="table align-middle">
+                                    <thead class="table-light">
+                                    <tr>
+                                       <th>Produit</th>
+                                       <th>Status</th>
+                                       <th>Quantite</th>
+                                       <th>Prix unitaire</th>
+                                       <th>Total</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="ligne : ${commande.panier.lignes}" >
+                                       <td th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}" ><span class="text-dark font-weight-bold">[[*{produit.nom}]]</span></td>
+                                       <td>  <span class="text-success font-weight-bold">[[*{ligne?.status?.nom}]]</span></td>
+                                       <td> <span class="text-dark font-weight-bold">[[*{ligne.quantite}]] x</span></td>
+                                       <td th:each="produit : ${produit}"  th:if="${produit.id} == ${ligne.prod}"> <span class="text-dark font-weight-bold">[[*{produit.prixUnitaire}]] FCFA</span></td>
+                                       <td> <span class="text-dark font-weight-bold">[[*{ligne.total}]] FCFA</span></td>
+                                    </tr>
+                                    </tbody>
+                                 </table>
+                                 <div class="d-flex align-items-center mb-3">
+                                    <p class="text-muted ml-auto small m-0"> Total commande : [[*{commande?.panier.total}]] FCFA</p>
                                  </div>
                               </div>
                            </a>
                         </div>
                      </div>
                   </div>
-                   </div>
+
+               </div>
             </div>
          </div>
       </section>

@@ -1,29 +1,27 @@
 <!doctype html>
-<html lang="en" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
 
 <head  th:replace="/responsableMatiere/fragments :: header">
 </head>
 <body>
+<div class="wrapper">
+        <!--start top header-->
+        <header th:replace="/responsableMatiere/fragments :: topHeader"></header>
+        <!--end top header-->
 
-<!--start top header-->
-<header th:replace="/responsableMatiere/fragments :: topHeader"></header>
-<!--end top header-->
-
-<!--start sidebar -->
-<aside th:replace="/responsableMatiere/fragments :: sidebarWrapper"></aside>
-
-
-<!--start content-->
+        <!--start sidebar -->
+        <aside th:replace="/responsableMatiere/fragments :: sidebarWrapper"></aside>
+      <!--start content-->
           <main class="page-content">
             <!--breadcrumb-->
             <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-              <div class="breadcrumb-title pe-3">eCommerce</div>
+              <div class="breadcrumb-title pe-3">Responsable Matiere</div>
               <div class="ps-3">
                 <nav aria-label="breadcrumb">
                   <ol class="breadcrumb mb-0 p-0">
                     <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
                     </li>
-                    <li class="breadcrumb-item active" aria-current="page">Categories</li>
+                    <li class="breadcrumb-item active" aria-current="page">Gestion des Categories</li>
                   </ol>
                 </nav>
               </div>
@@ -32,8 +30,7 @@
 
               <div class="card">
                 <div class="card-header py-3">
-                    <a class="mb-0 btn btn-light" type="button" th:href="@{/responsableMatiere/add-new-category}">ajouter un nouveau categorie
-                    </a>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModalCat" >ajouter un nouveau categorie</button>
                 </div>
                   <div class="card-body">
                       <div class="row">
@@ -44,10 +41,10 @@
                                           <p>Aucune categorie trouve</p>
                                       </div>
                                       <div class="table-responsive">
-                                            <table class="table align-middle"  th:if="${size > 0}">
+                                  <table class="table align-middle"  th:if="${size > 0}" id="myTable">
                                                 <thead class="table-light">
                                  <tr>
-                                   <th><input class="form-check-input" type="checkbox"></th>
+
                                    <th>ID</th>
                                    <th>Nom</th>
                                    <th>Archive</th>
@@ -57,10 +54,10 @@
                                </thead>
                                                  <tbody>
                                  <tr th:each="categorie : ${categories}">
-                                   <td><input class="form-check-input" type="checkbox"></td>
+
                                    <td>[[*{categorie.id}]]</td>
                                      <td class="productlist">
-                                         <a class="d-flex align-items-center gap-2" href="#">
+                                         <a class="d-flex align-items-center gap-2" >
                                              <div class="product-box">
                                                  <img th:src="@{'./assets/images/categorie/' +${categorie.images}}" alt="">
                                              </div>
@@ -69,27 +66,18 @@
                                              </div>
                                          </a>
                                      </td>
-                                     <td>[[*{categorie?.archive}]]</td>
+                                     <td><span class="badge rounded-pill alert-success">[[*{categorie?.archive}]]</span></td>
                                      <td>[[*{categorie?.dateCreation}]]</td>
                                    <td>
                                     <div class="d-flex align-items-center gap-3 fs-6">
-                                      <a th:href="@{/responsableMatiere/update-category/{id}(id=${categorie.id})}" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                                      <a th:href="@{/deleteCat/{id}(id=${categorie.id})}" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                         <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/deleteCat/{id}(id=${categorie.id})}" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                        <a th:href="@{/responsableMatiere/update-category/{id}(id=${categorie.id})}" data-bs-target="#updateModalCat" class="text-warning updateButonCat" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
                                     </div>
                                    </td>
                                  </tr>
                                </tbody>
                                              </table>
                                       </div>
-                                      <nav class="float-end mt-0" aria-label="Page navigation">
-                            <ul class="pagination">
-                              <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                              <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                              <li class="page-item"><a class="page-link" href="#">2</a></li>
-                              <li class="page-item"><a class="page-link" href="#">3</a></li>
-                              <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                            </ul>
-                          </nav>
                         </div>
                       </div>
                     </div>
@@ -100,7 +88,6 @@
           </main>
        <!--end page main-->
 
-
        <!--start overlay-->
         <div class="overlay nav-toggle-icon"></div>
        <!--end overlay-->
@@ -109,16 +96,96 @@
         <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
         <!--End Back To Top Button-->
 
-<!--start switcher-->
-<div th:replace="/responsableMatiere/fragments :: switcherBody"></div>
-<!--end switcher-->
-
+        <!--start switcher-->
+        <div th:replace="/responsableMatiere/fragments :: switcherBody"></div>
+        <!--end switcher-->
 </div>
 <!--end wrapper-->
+<div class="modal fade" id="addModalCat" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel1">Ajouter Categorie</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form th:action="@{/addCategory}" method="post" enctype="multipart/form-data" id="formCate" name="formCate">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="nom" class="form-label">Nom:</label><del><label id="lblNom" style="color:red">*</label></del>
+                        <input type="text" class="form-control" id="nom" name="nom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="imgFile" class="form-label">Image</label>
+                        <input type="file" class="form-control" id="imgFile" name="imgFile">
+                    </div>
+                    <div class="form-group">
+                        <label for="archive" class="form-label">Archive</label>
+                        <input  type="number" min="0" max="1" class="form-control" id="archive" name="archive" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                </div>
+            </form>
 
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="updateModalCat" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Modifier le Categorie</h5>
+                <button type="button" class="btn-close DeleteRow" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form th:action="@{/editCategory}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="idCat" class="col-form-label">Id:</label>
+                        <input type="number" class="form-control" id="idCat" name="id" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="nomCat" class="col-form-label">Nom:</label>
+                        <input type="text" class="form-control" id="nomCat" name="nom" required>
+                    </div>
+                    <div class="form-group">
+                        <div class="imagesCat product-box"></div>
+                        <div>
+                            <label  class="col-form-label">Nouveau Image</label>
+                            <input type="file" class="form-control" name="imgFile">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="archiveCat" class="col-form-label">Archive</label>
+                        <input  type="number" min="0" max="1" class="form-control" id="archiveCat" name="archive" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary DeleteRow" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Modifier</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div th:replace="/responsableMatiere/fragments :: modalDelete"></div>
 
 <!-- Bootstrap bundle JS -->
 <div th:replace="/responsableMatiere/fragments :: footerScript"></div>
+<script>
+    $(document).ready( function () {
+    $('#myTable').DataTable();
+    } );
+</script>
+
 
 
 

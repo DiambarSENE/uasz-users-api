@@ -27,15 +27,13 @@ public class ClientCommande {
 
     public static void passerCommande(Commande commande) throws Exception {
         HttpPost requet = new HttpPost("http://localhost:8083//sn/uasz/v1/orders-api/passerCommande");
-        log.info("commande------- " + commande.toString());
         ObjectMapper mapper = new ObjectMapper();
         StringEntity json = new StringEntity(mapper.writeValueAsString(commande), ContentType.APPLICATION_JSON);
         requet.setEntity(json);
         try (CloseableHttpResponse reponse = httpclient.execute(requet)) {
             int status = reponse.getStatusLine().getStatusCode();
-            log.info("passerCommande status " + status);
-            if (status < 200 || status > 303) {
-                throw new ImpossibleAjouterProduit("produit ajouter avec succes" + status);
+            if (status != 200) {
+                System.out.println("produit ajouter avec succes" + status);
 
             }
         } catch (Exception e) {
@@ -45,16 +43,11 @@ public class ClientCommande {
 
     public static Commande getCommandeById(Integer id) throws Exception {
         String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getOrderById/%d", id);
-
         HttpGet requet = new HttpGet(URL);
-        //System.out.println("Executing request " + requet.getRequestLine());
-
         CloseableHttpResponse response = httpclient.execute(requet);
         HttpEntity entity = response.getEntity();
-        //System.out.println(" getCartBySession------------------------- "+EntityUtils.toString(entity));
         int status = response.getStatusLine().getStatusCode();
-        log.info("status----------" + status);
-        if (status < 200 || status > 302) {
+        if (status != 200 ) {
             System.out.println("mauvais connexion  " + status);
         }
         ObjectMapper mapper = new ObjectMapper();
@@ -62,22 +55,16 @@ public class ClientCommande {
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         commandeById = mapper.readValue(EntityUtils.toString(entity), new TypeReference<Commande>() {
         });
-        log.info("commandeById-----------------commandeById--------------" + commandeById.toString());
+
         return commandeById;
     }
-
     public static List<Commande> getCommandeByUser(String userEmail) throws Exception {
         String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getOrder/%s", userEmail);
-
         HttpGet requet = new HttpGet(URL);
-        //System.out.println("Executing request " + requet.getRequestLine());
-
         CloseableHttpResponse response = httpclient.execute(requet);
         HttpEntity entity = response.getEntity();
-        //System.out.println(" getCartBySession------------------------- "+EntityUtils.toString(entity));
-        int status = response.getStatusLine().getStatusCode();
-        log.info("status----------" + status);
-        if (status < 200 || status > 302) {
+         int status = response.getStatusLine().getStatusCode();
+        if (status != 200 ) {
             System.out.println("mauvais connexion  " + status);
         }
         ObjectMapper mapper = new ObjectMapper();
@@ -85,22 +72,15 @@ public class ClientCommande {
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         commandeByEmail = mapper.readValue(EntityUtils.toString(entity), new TypeReference<List<Commande>>() {
         });
-        log.info("commandeByEmail-----------------commandeByEmail--------------" + commandeByEmail.toString());
         return commandeByEmail;
     }
 
     public static List<Commande> getCommandes() throws Exception {
-        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getOrders");
-
-        HttpGet requet = new HttpGet(URL);
-        //System.out.println("Executing request " + requet.getRequestLine());
-
+        HttpGet requet = new HttpGet("http://localhost:8083/sn/uasz/v1/orders-api/getOrders");
         CloseableHttpResponse response = httpclient.execute(requet);
         HttpEntity entity = response.getEntity();
-        //System.out.println(" getCartBySession------------------------- "+EntityUtils.toString(entity));
         int status = response.getStatusLine().getStatusCode();
-        log.info("status----------" + status);
-        if (status < 200 || status > 302) {
+        if (status != 200 ) {
             System.out.println("mauvais connexion  " + status);
         }
         ObjectMapper mapper = new ObjectMapper();
@@ -108,23 +88,17 @@ public class ClientCommande {
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         commandes = mapper.readValue(EntityUtils.toString(entity), new TypeReference<List<Commande>>() {
         });
-        log.info("commande-----------------clientCommande--------------" + commandes.toString());
         return commandes;
     }
-
     public static void modifierCommande(Commande commande) throws Exception {
-        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/updateOrderById");
-
-        HttpPut httpget = new HttpPut(URL);
-        //System.out.println("Executing request " + httpget.getRequestLine());
-        ObjectMapper mapper = new ObjectMapper();
+        HttpPut httpget = new HttpPut("http://localhost:8083/sn/uasz/v1/orders-api/updateOrderById");
+          ObjectMapper mapper = new ObjectMapper();
         StringEntity json = new StringEntity(mapper.writeValueAsString(commande), ContentType.APPLICATION_JSON);
         httpget.setEntity(json);
         try (CloseableHttpResponse reponse = httpclient.execute(httpget)) {
             int status = reponse.getStatusLine().getStatusCode();
-            log.info("status" + status);
-            if (status < 200 || status > 303) {
-                throw new ImpossibleAjouterProduit("status commande modifier avec succes" + status);
+            if (status != 200 ) {
+                System.out.println("erreur impossible de modifier" + status);
 
             }
         } catch (Exception e) {
@@ -132,39 +106,21 @@ public class ClientCommande {
         }
     }
     public static void supprimerCommande(Integer commandeId) throws Exception {
-        try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
-            String URL = String.format("http://localhost:8083//sn/uasz/v1/orders-api/deleteCommandeById/%d", commandeId);
-            HttpDelete httpDelete = new HttpDelete(URL);
-            System.out.println("Executing request " + httpDelete.getRequestLine());
-
-            // Create a custom response handler
-            ResponseHandler<String> responseHandler = response -> {
-                int status = response.getStatusLine().getStatusCode();
-                log.info("supprimerPanier status----" + status);
-                if (status >= 200 && status < 300) {
-                    HttpEntity entity = response.getEntity();
-                    return entity != null ? EntityUtils.toString(entity) : null;
-                } else {
-                    throw new ClientProtocolException("Unexpected response status: " + status);
-                }
-            };
-            String responseBody = httpclient.execute(httpDelete, responseHandler);
-            System.out.println(responseBody);
+        String URL = String.format("http://localhost:8083//sn/uasz/v1/orders-api/deleteCommandeById/%d", commandeId);
+        HttpDelete httpDelete = new HttpDelete(URL);
+        CloseableHttpResponse response = httpclient.execute(httpDelete);
+        int status = response.getStatusLine().getStatusCode();
+        if (status != 200 ) {
+            System.out.println("mauvais connexion  " + status);
         }
     }
 
     public static List<Status> getAllStatus() throws Exception {
-        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getAllStatus");
-
-        HttpGet requet = new HttpGet(URL);
-        //System.out.println("Executing request " + requet.getRequestLine());
-
+        HttpGet requet = new HttpGet("http://localhost:8083/sn/uasz/v1/orders-api/getAllStatus");
         CloseableHttpResponse response = httpclient.execute(requet);
         HttpEntity entity = response.getEntity();
-        //System.out.println(" getCartBySession------------------------- "+EntityUtils.toString(entity));
         int status = response.getStatusLine().getStatusCode();
-        log.info("status----------" + status);
-        if (status < 200 || status > 302) {
+        if (status != 200 ) {
             System.out.println("mauvais connexion  " + status);
         }
         ObjectMapper mapper = new ObjectMapper();
@@ -172,21 +128,18 @@ public class ClientCommande {
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         statusList = mapper.readValue(EntityUtils.toString(entity), new TypeReference<List<Status>>() {
         });
-        log.info("getAllStatus-----------------getAllStatus--------------" + statusList.toString());
         return statusList;
     }
 
     public static void ajouterStatus(Status status) throws Exception {
         HttpPost requet = new HttpPost("http://localhost:8083/sn/uasz/v1/orders-api/addStatus");
-
         ObjectMapper mapper = new ObjectMapper();
         StringEntity json = new StringEntity(mapper.writeValueAsString(status), ContentType.APPLICATION_JSON);
         requet.setEntity(json);
         try (CloseableHttpResponse reponse = httpclient.execute(requet)) {
             int stat = reponse.getStatusLine().getStatusCode();
-            log.info("status" + status);
-            if (stat < 200 || stat > 303) {
-                throw new ImpossibleAjouterProduit("status ajouter avec succes" + status);
+            if (stat != 200) {
+                System.out.println("Erreur impossible de d'ajouter le statu" + status);
 
             }
         } catch (Exception e) {
@@ -194,41 +147,40 @@ public class ClientCommande {
         }
 
     }
+    public static void modifierStatus(Status status) throws Exception {
+        HttpPut requet = new HttpPut("http://localhost:8083/sn/uasz/v1/orders-api/updateStatusById");
+        ObjectMapper mapper = new ObjectMapper();
+        StringEntity json = new StringEntity(mapper.writeValueAsString(status), ContentType.APPLICATION_JSON);
+        requet.setEntity(json);
+        try (CloseableHttpResponse reponse = httpclient.execute(requet)) {
+            int stat = reponse.getStatusLine().getStatusCode();
+            if (stat != 200) {
+                System.out.println("Erreur impossible de modifier le statu " + status);
 
+            }
+        } catch (Exception e) {
+            log.warn("error server:", e);
+        }
+
+    }
     public static void supprimerStatus(Integer id) throws Exception {
-        try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
             String URL = String.format("http://localhost:8083//sn/uasz/v1/orders-api/deleteStatus/%d", id);
             HttpDelete httpDelete = new HttpDelete(URL);
-            System.out.println("Executing request " + httpDelete.getRequestLine());
+            CloseableHttpResponse response = httpclient.execute(httpDelete);
+            int status = response.getStatusLine().getStatusCode();
+            if (status != 200 ) {
+                System.out.println("mauvais connexion  " + status);
+            }
 
-            // Create a custom response handler
-            ResponseHandler<String> responseHandler = response -> {
-                int status = response.getStatusLine().getStatusCode();
-                log.info("supprimerPanier status----" + status);
-                if (status >= 200 && status < 300) {
-                    HttpEntity entity = response.getEntity();
-                    return entity != null ? EntityUtils.toString(entity) : null;
-                } else {
-                    throw new ClientProtocolException("Unexpected response status: " + status);
-                }
-            };
-            String responseBody = httpclient.execute(httpDelete, responseHandler);
-            System.out.println("----------------------------------------");
-            System.out.println(responseBody);
-        }
+
     }
     public static Status getStatusById(Integer statusId) throws Exception {
         String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getStatusById/%d", statusId);
-
         HttpGet requet = new HttpGet(URL);
-        //System.out.println("Executing request " + requet.getRequestLine());
-
         CloseableHttpResponse response = httpclient.execute(requet);
         HttpEntity entity = response.getEntity();
-        //System.out.println(" getCartBySession------------------------- "+EntityUtils.toString(entity));
         int status = response.getStatusLine().getStatusCode();
-        log.info("status----------" + status);
-        if (status < 200 || status > 302) {
+        if (status != 200) {
             System.out.println("mauvais connexion  " + status);
         }
         ObjectMapper mapper = new ObjectMapper();
@@ -236,7 +188,43 @@ public class ClientCommande {
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         statusById = mapper.readValue(EntityUtils.toString(entity), new TypeReference<Status>() {
         });
-        log.info("statusById-----------------statusById--------------" + statusById.toString());
+
         return statusById;
+    }
+
+    public static List<Commande> getCommandeByDepartement(String nomDepartement) throws Exception {
+        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getOrdersByDepartement/%s", nomDepartement);
+        HttpGet requet = new HttpGet(URL);
+        CloseableHttpResponse response = httpclient.execute(requet);
+        HttpEntity entity = response.getEntity();
+        int status = response.getStatusLine().getStatusCode();
+        if (status != 200 ) {
+            System.out.println("mauvais connexion  " + status);
+        }
+        ObjectMapper mapper = new ObjectMapper();
+        List<Commande> commandeByDepartement;
+        mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        commandeByDepartement = mapper.readValue(EntityUtils.toString(entity), new TypeReference<List<Commande>>() {
+        });
+        return commandeByDepartement;
+    }
+    public static List<Commande> getAllOrdersByUfr(Integer commandeUfr) throws Exception {
+
+        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getOrdersByUfr/%d", commandeUfr);
+
+        HttpGet httpget = new HttpGet(URL);
+        CloseableHttpResponse response = httpclient.execute(httpget);
+        HttpEntity entity = response.getEntity();
+        int status = response.getStatusLine().getStatusCode();
+
+        if (status != 200 ) {
+            System.out.println("mauvais connexion  " + status);
+        }
+        ObjectMapper mapper = new ObjectMapper();
+        List<Commande> commandeListByUfrId;
+        mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        commandeListByUfrId = mapper.readValue(EntityUtils.toString(entity), new TypeReference<List<Commande>>() {
+        });
+        return commandeListByUfrId;
     }
 }

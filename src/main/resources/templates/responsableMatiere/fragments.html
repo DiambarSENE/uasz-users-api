@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
 
 <head th:fragment="header">
   <!-- Required meta tags -->
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--<meta name="viewport" content="width=device-width, initial-scale=1">-->
   <link rel="icon" href="assets/images/favicon-32x32.png" type="image/png" />
   <!--plugins-->
   <link th:href="@{/assets/plugins/simplebar/css/simplebar.css}" rel="stylesheet" />
@@ -22,16 +22,17 @@
   <link th:href="@{/assets/css/pace.min.css}" rel="stylesheet" />
 
   <!-- base-->
-  <base href="http://localhost:8080/sn/uasz/v1/users-api/">
+  <!--<base href="http://localhost:8080/sn/uasz/v1/users-api/">-->
   <!-- /base-->
-
+  <base href="http://localhost:8082/">
   <!--Theme Styles-->
   <link th:href="@{/assets/css/dark-theme.css}" rel="stylesheet" />
   <link th:href="@{/assets/css/light-theme.css}" rel="stylesheet" />
    <link th:href="@{/assets/css/semi-dark.css}" rel="stylesheet" />
   <link th:href="@{/assets/css/header-colors.css}" rel="stylesheet" />
 
-  <title>Skodash - Bootstrap 5 Admin Template</title>
+  <link th:href="@{/assets/css/jquery.dataTables.min.css}" rel="stylesheet" />
+  <title>Uasz - Responsablbe Matiere</title>
 </head>
 
 <body>
@@ -45,26 +46,36 @@
       <div class="mobile-toggle-icon d-xl-none">
         <i class="bi bi-list"></i>
       </div>
-      <div class="search-toggle-icon d-xl-none ms-auto">
-        <i class="bi bi-search"></i>
+      <div class="d-xl-none ms-auto">
+
       </div>
       <form class="searchbar d-none d-xl-flex ms-auto">
-        <div class="position-absolute top-50 translate-middle-y search-icon ms-3"><i class="bi bi-search"></i></div>
-        <input class="form-control" type="text" placeholder="Type here to search">
-        <div class="position-absolute top-50 translate-middle-y d-block d-xl-none search-close-icon"><i class="bi bi-x-lg"></i></div>
+        <div class="position-absolute top-50 translate-middle-y d-block d-xl-none "></div>
       </form>
       <div class="top-navbar-right ms-3">
         <ul class="navbar-nav align-items-center">
           <li class="nav-item dropdown dropdown-large">
             <a class="nav-link dropdown-toggle dropdown-toggle-nocaret" href="#" data-bs-toggle="dropdown">
               <div class="user-setting d-flex align-items-center gap-1">
-                <div class="user-name d-none d-sm-block">Jhon Deo</div>
+                <img src="img/defaultUser.png" class="user-img" alt="">
+                <div class="user-name d-none d-sm-block">[[*{nomResponsableMatiere}]]</div>
               </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item">
+                  <div class="d-flex align-items-center">
+                    <img src="img/defaultUser.png" alt="" class="rounded-circle" width="60" height="60">
+                    <div class="ms-3">
+                      <h6 class="mb-0 dropdown-user-name">[[*{nomResponsableMatiere}]]</h6>
+                      <small class="mb-0 dropdown-user-designation text-secondary">Responsable Matiere</small>
+                    </div>
+                  </div>
+                </a>
+              </li>
               <li><hr class="dropdown-divider"></li>
               <li>
-                <a class="dropdown-item" href="pages-user-profile.html">
+                <a class="dropdown-item" th:href="@{/responsableMatiere/profile}">
                   <div class="d-flex align-items-center">
                     <div class="setting-icon"><i class="bi bi-person-fill"></i></div>
                     <div class="setting-text ms-3"><span>Profile</span></div>
@@ -73,17 +84,17 @@
               </li>
               <li><hr class="dropdown-divider"></li>
               <li>
-                <a class="dropdown-item" href="authentication-signup-with-header-footer.html">
+                <a class="dropdown-item" th:href="@{/logout}">
                   <div class="d-flex align-items-center">
                     <div class="setting-icon"><i class="bi bi-lock-fill"></i></div>
-                    <div class="setting-text ms-3"><span>Logout</span></div>
+                    <div class="setting-text ms-3"><span>Deconnexion</span></div>
                   </div>
                 </a>
               </li>
             </ul>
           </li>
           <li class="nav-item dropdown dropdown-large">
-            <a class="nav-link dropdown-toggle dropdown-toggle-nocaret" href="#" data-bs-toggle="dropdown">
+            <a class="nav-link dropdown-toggle dropdown-toggle-nocaret"  data-bs-toggle="dropdown">
               <div class="projects">
                 <i class="bi bi-grid-3x3-gap-fill"></i>
               </div>
@@ -91,42 +102,53 @@
             <div class="dropdown-menu dropdown-menu-end">
               <div class="row row-cols-3 gx-2">
                 <div class="col">
-                  <a href="ecommerce-orders.html">
+                  <a th:href="@{/responsableMatiere/list-orders}">
                     <div class="apps p-2 radius-10 text-center">
                       <div class="apps-icon-box mb-1 text-white bg-primary bg-gradient">
-                        <i class="bi bi-cart-plus-fill"></i>
+                        <i class="bi "></i>
                       </div>
-                      <p class="mb-0 apps-name">Orders</p>
+                      <p class="mb-0 apps-name">Commandes</p>
                     </div>
                   </a>
                 </div>
                 <div class="col">
-                  <a href="javascript:;">
+                  <a th:href="@{/responsableMatiere/list-category}">
                     <div class="apps p-2 radius-10 text-center">
                       <div class="apps-icon-box mb-1 text-white bg-danger bg-gradient">
-                        <i class="bi bi-people-fill"></i>
+                        <i class="bi "></i>
                       </div>
-                      <p class="mb-0 apps-name">Users</p>
+                      <p class="mb-0 apps-name">Categories</p>
                     </div>
                   </a>
                 </div>
                 <div class="col">
-                  <a href="ecommerce-products-grid.html">
+                  <a th:href="@{/responsableMatiere/list-products}">
                     <div class="apps p-2 radius-10 text-center">
                       <div class="apps-icon-box mb-1 text-white bg-success bg-gradient">
-                        <i class="bi bi-bank2"></i>
+                        <i class="bi "></i>
                       </div>
-                      <p class="mb-0 apps-name">Products</p>
+                      <p class="mb-0 apps-name">Produits</p>
                     </div>
                   </a>
                 </div>
                 <div class="col">
-                  <a href="pages-user-profile.html">
+                  <a th:href="@{/responsableMatiere/list-cartNoValide}">
+                    <div class="apps p-2 radius-10 text-center">
+                      <div class="apps-icon-box mb-1 text-white bg-success bg-gradient">
+                        <i class="bi "></i>
+                      </div>
+                      <p class="mb-0 apps-name">Panier non valider</p>
+                    </div>
+                  </a>
+                </div>
+
+                <div class="col">
+                  <a th:href="@{/responsableMatiere/profile}">
                     <div class="apps p-2 radius-10 text-center">
                       <div class="apps-icon-box mb-1 text-white bg-purple bg-gradient">
-                        <i class="bi bi-person-circle"></i>
+                        <i class="bi "></i>
                       </div>
-                      <p class="mb-0 apps-name">Account</p>
+                      <p class="mb-0 apps-name">Compte</p>
                     </div>
                   </a>
                 </div>
@@ -149,17 +171,12 @@
         <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="responsableMatiere">
           <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-ecommerce" type="button"><i class="bi bi-bag-check-fill"></i></button>
         </li>
-        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Authentication">
-          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-authentication" type="button"><i class="bi bi-lock-fill"></i></button>
-        </li>
-        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="Pages">
-          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-pages" type="button"><i class="bi bi-award-fill"></i></button>
-        </li>
+
       </ul>
     </div>
     <div class="textmenu">
       <div class="brand-logo">
-        <img src="assets/images/brand-logo-2.png" width="140" alt=""/>
+        <img src="assets/images/uaszLogo.png" width="50" height="50" alt=""/>
       </div>
       <div class="tab-content">
         <div class="tab-pane fade" id="pills-ecommerce">
@@ -173,40 +190,7 @@
             <a th:href="@{/responsableMatiere/list-products}" class="list-group-item"><i class="bi bi-box-seam"></i>gestion des produits</a>
             <a th:href="@{/responsableMatiere/list-category}" class="list-group-item"><i class="bi bi-card-text"></i>Gestion des Catégories</a>
             <a th:href="@{/responsableMatiere/list-orders}" class="list-group-item"><i class="bi bi-plus-square"></i>Gestion des Commandes</a>
-            <a th:href="@{/responsableMatiere/add-new-image}" class="list-group-item"><i class="bi bi-handbag"></i>Gestion des images</a>
-            <a th:href="@{/responsableMatiere/list-status}" class="list-group-item"><i class="bi bi-handbag"></i>Gestion des status</a>
-           </div>
-        </div>
-        <div class="tab-pane fade" id="pills-authentication">
-          <div class="list-group list-group-flush">
-            <div class="list-group-item">
-              <div class="d-flex w-100 justify-content-between">
-                <h5 class="mb-0">Authentication</h5>
-              </div>
-              <small class="mb-0">Certains contenus d'espace réservé</small>
-            </div>
-            <a th:href="@{/admin/authentification-connexion}" class="list-group-item"><i class="bi bi-easel"></i>Connexion</a>
-             <a th:href="@{/admin/authentification-inscription}" class="list-group-item"><i class="bi bi-emoji-heart-eyes"></i>Inscription</a>
-             <a href="#" class="list-group-item"><i class="bi bi-file-earmark-code"></i>Mot de passe oublie</a>
-            <a href="#" class="list-group-item"><i class="bi bi-gem"></i>Mofifier mot de passe</a>
-          </div>
-        </div>
-        <div class="tab-pane fade" id="pills-pages">
-          <div class="list-group list-group-flush">
-            <div class="list-group-item">
-              <div class="d-flex w-100 justify-content-between">
-                <h5 class="mb-0">Pages</h5>
-              </div>
-              <small class="mb-0">Certains contenus d'espace réservé</small>
-            </div>
-            <a href="pages-user-profile.html" class="list-group-item"><i class="bi bi-alarm"></i>User Profile</a>
-            <a href="pages-timeline.html" class="list-group-item"><i class="bi bi-archive"></i>Timeline</a>
-            <a href="pages-faq.html" class="list-group-item"><i class="bi bi-question-diamond"></i>FAQ</a>
-            <a href="pages-pricing-tables.html" class="list-group-item"><i class="bi bi-tags"></i>Pricing</a>
-            <a href="pages-errors-404-error.html" class="list-group-item"><i class="bi bi-bug"></i>404 Error</a>
-            <a href="pages-errors-500-error.html" class="list-group-item"><i class="bi bi-diagram-2"></i>500 Error</a>
-            <a href="pages-errors-coming-soon.html" class="list-group-item"><i class="bi bi-egg-fried"></i>Coming Soon</a>
-            <a href="pages-blank-page.html" class="list-group-item"><i class="bi bi-flag"></i>Blank Page</a>
+            <a th:href="@{/responsableMatiere/list-cartNoValide}" class="list-group-item"><i class="bi bi-handbag"></i>Gestion des paniers non validees</a>
           </div>
         </div>
       </div>
@@ -216,7 +200,6 @@
 
   <!--start content-->
   <main th:fragment="startContent" class="page-content">
-
     <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-2 row-cols-xxl-4">
       <div class="col">
         <div class="card radius-10">
@@ -226,7 +209,21 @@
                 <p class="mb-0 text-secondary">Total des Commandes</p>
                 <h4 class="my-1 text-success">[[*{nbrCommande}]]</h4>
               </div>
-              <div class="widget-icon-large bg-gradient-purple text-white ms-auto"><i class="bi bi-basket2-fill"></i>
+              <div class="widget-icon-large bg-gradient-purple text-white ms-auto"><i class="bi "></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card radius-10">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div>
+                <p class="mb-0 text-secondary">Total des Paniers non validees</p>
+                <h4 class="my-1 text-success">[[*{nbrPanierNonValide}]]</h4>
+              </div>
+              <div class="widget-icon-large bg-gradient-purple text-white ms-auto"><i class="bi "></i>
               </div>
             </div>
           </div>
@@ -240,7 +237,7 @@
                 <p class="mb-0 text-secondary">Total des produits</p>
                 <h4 class="my-1  text-success">[[*{nbrProduit}]]</h4>
               </div>
-              <div class="widget-icon-large bg-gradient-success text-white ms-auto"><i class="bi bi-currency-exchange"></i>
+              <div class="widget-icon-large bg-gradient-success text-white ms-auto"><i class="bi "></i>
               </div>
             </div>
           </div>
@@ -251,184 +248,17 @@
           <div class="card-body">
             <div class="d-flex align-items-center">
               <div>
-                <p class="mb-0 text-secondary">Total des Utilisateurs</p>
-                <h4 class="my-1">[[*{nbrUser}]]</h4>
+                <p class="mb-0 text-secondary">Total des Categorie</p>
+                <h4 class="my-1  text-success">[[*{nbrCategorie}]]</h4>
               </div>
-              <div class="widget-icon-large bg-gradient-danger text-white ms-auto"><i class="bi bi-people-fill"></i>
+              <div class="widget-icon-large bg-gradient-success text-white ms-auto"><i class="bi "></i>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div><!--end row-->
 
-    <!--<div class="card radius-10">
-      <div class="card-header bg-transparent">
-        <div class="row g-3 align-items-center">
-          <div class="col">
-            <h5 class="mb-0">Recent Orders</h5>
-          </div>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="table-responsive">
-          <table class="table align-middle mb-0">
-            <thead class="table-light">
-            <tr>
-              <th>#ID</th>
-              <th>Product</th>
-              <th>Quantity</th>
-              <th>Price</th>
-              <th>Date</th>
-              <th>Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-              <td>#89742</td>
-              <td>
-                <div class="d-flex align-items-center gap-3">
-                  <div class="product-box border">
-                    <img src="assets/images/products/11.png" alt="">
-                  </div>
-                  <div class="product-info">
-                    <h6 class="product-name mb-1">Smart Mobile Phone</h6>
-                  </div>
-                </div>
-              </td>
-              <td>2</td>
-              <td>$214</td>
-              <td>Apr 8, 2021</td>
-              <td>
-                <div class="d-flex align-items-center gap-3 fs-6">
-                  <a href="javascript:;" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                  <a href="javascript:;" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                  <a href="javascript:;" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td>#68570</td>
-              <td>
-                <div class="d-flex align-items-center gap-3">
-                  <div class="product-box border">
-                    <img src="assets/images/products/07.png" alt="">
-                  </div>
-                  <div class="product-info">
-                    <h6 class="product-name mb-1">Sports Time Watch</h6>
-                  </div>
-                </div>
-              </td>
-              <td>1</td>
-              <td>$185</td>
-              <td>Apr 9, 2021</td>
-              <td>
-                <div class="d-flex align-items-center gap-3 fs-6">
-                  <a href="javascript:;" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                  <a href="javascript:;" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                  <a href="javascript:;" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td>#38567</td>
-              <td>
-                <div class="d-flex align-items-center gap-3">
-                  <div class="product-box border">
-                    <img src="assets/images/products/17.png" alt="">
-                  </div>
-                  <div class="product-info">
-                    <h6 class="product-name mb-1">Women Red Heals</h6>
-                  </div>
-                </div>
-              </td>
-              <td>3</td>
-              <td>$356</td>
-              <td>Apr 10, 2021</td>
-              <td>
-                <div class="d-flex align-items-center gap-3 fs-6">
-                  <a href="javascript:;" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                  <a href="javascript:;" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                  <a href="javascript:;" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td>#48572</td>
-              <td>
-                <div class="d-flex align-items-center gap-3">
-                  <div class="product-box border">
-                    <img src="assets/images/products/04.png" alt="">
-                  </div>
-                  <div class="product-info">
-                    <h6 class="product-name mb-1">Yellow Winter Jacket</h6>
-                  </div>
-                </div>
-              </td>
-              <td>1</td>
-              <td>$149</td>
-              <td>Apr 11, 2021</td>
-              <td>
-                <div class="d-flex align-items-center gap-3 fs-6">
-                  <a href="javascript:;" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                  <a href="javascript:;" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                  <a href="javascript:;" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td>#96857</td>
-              <td>
-                <div class="d-flex align-items-center gap-3">
-                  <div class="product-box border">
-                    <img src="assets/images/products/10.png" alt="">
-                  </div>
-                  <div class="product-info">
-                    <h6 class="product-name mb-1">Orange Micro Headphone</h6>
-                  </div>
-                </div>
-              </td>
-              <td>2</td>
-              <td>$199</td>
-              <td>Apr 15, 2021</td>
-              <td>
-                <div class="d-flex align-items-center gap-3 fs-6">
-                  <a href="javascript:;" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                  <a href="javascript:;" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                  <a href="javascript:;" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td>#68527</td>
-              <td>
-                <div class="d-flex align-items-center gap-3">
-                  <div class="product-box border">
-                    <img src="assets/images/products/05.png" alt="">
-                  </div>
-                  <div class="product-info">
-                    <h6 class="product-name mb-1">Men Sports Shoes Nike</h6>
-                  </div>
-                </div>
-              </td>
-              <td>1</td>
-              <td>$124</td>
-              <td>Apr 22, 2021</td>
-              <td>
-                <div class="d-flex align-items-center gap-3 fs-6">
-                  <a href="javascript:;" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                  <a href="javascript:;" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                  <a href="javascript:;" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                </div>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>-->
-
-
+    </div>
   </main>
   <!--end page main-->
 
@@ -508,27 +338,48 @@
 </div>
 <!--end wrapper-->
 
+<div th:fragment="modalDelete" class="modal" tabindex="-1" role="dialog" id="deleteModa" >
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmation de la suppression</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
 
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>êtes-vous sûr de vouloir supprimer l'enregistrement sélectionné.</p>
+      </div>
+      <div class="modal-footer">
+        <a href="" class="btn btn-danger" id="deleteId">Oui,Supprimer</a>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Non</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- Bootstrap bundle JS -->
 <div th:fragment="footerScript">
-<script th:src="@{/assets/js/bootstrap.bundle.min.js}"></script>
+      <script th:src="@{/assets/js/bootstrap.bundle.min.js}"></script>
 
-<!--plugins-->
-<script th:src="@{/assets/js/jquery.min.js}"></script>
-<script th:src="@{/assets/plugins/simplebar/js/simplebar.min.js}"></script>
-<script th:src="@{/assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js}"></script>
-<script th:src="@{/assets/js/pace.min.js}"></script>
-<script th:src="@{/assets/plugins/vectormap/jquery-jvectormap-2.0.2.min.js}"></script>
-<script th:src="@{/assets/plugins/vectormap/jquery-jvectormap-world-mill-en.js}"></script>
-<script th:src="@{/assets/plugins/apexcharts-bundle/js/apexcharts.min.js}"></script>
-<!--app-->
-<script th:src="@{/assets/js/app.js}"></script>
-<script th:src="@{/assets/js/index.js}"></script>
+      <!--plugins-->
+      <script th:src="@{/assets/js/jquery.min.js}"></script>
+      <script th:src="@{/assets/plugins/simplebar/js/simplebar.min.js}"></script>
+      <script th:src="@{/assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js}"></script>
+      <script th:src="@{/assets/js/pace.min.js}"></script>
+      <script th:src="@{/assets/plugins/vectormap/jquery-jvectormap-2.0.2.min.js}"></script>
+      <script th:src="@{/assets/plugins/vectormap/jquery-jvectormap-world-mill-en.js}"></script>
+      <script th:src="@{/assets/plugins/apexcharts-bundle/js/apexcharts.min.js}"></script>
+      <!--app-->
+      <script th:src="@{/assets/js/app.js}"></script>
+      <script th:src="@{/assets/js/index.js}"></script>
+      <script th:src="@{/assets/js/jquery.dataTables.min.js}"></script>
+      <script th:src="@{/assets/js/main.js}"></script>
+      <script th:src="@{/assets/js/mainPost.js}"></script>
+      <script>
+           new PerfectScrollbar(".best-product")
+           new PerfectScrollbar(".top-sellers-list")
+        </script>
 
-<script>
-     new PerfectScrollbar(".best-product")
-     new PerfectScrollbar(".top-sellers-list")
-  </script>
 </div>
 
 </body>

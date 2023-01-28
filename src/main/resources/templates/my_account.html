@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="/fragments :: head">
+</head>
+<body class="fixed-bottom-padding">
+
+<div th:replace="/fragments :: top-wrapper"></div>
+
+      <div class="fixed-top">
+         <div th:replace="/fragments :: top-bar"></div>
+         <div th:replace="/fragments :: border-bottom"></div>
+         <!-- Nav bar -->
+         <div th:replace="/fragments :: top-navBar"></div>
+         <!-- bread_cum -->
+         <nav th:replace="/fragments :: navBefordsertion"></nav>
+      </div>
+      <br><br><br><br><br><br>
+      <!-- body -->
+      <section class="py-4 osahan-main-body">
+         <div class="container">
+            <div class="row">
+               <div class="col-lg-4">
+                  <div class="osahan-account bg-white rounded shadow-sm overflow-hidden">
+                     <div class="p-4 profile text-center border-bottom">
+                        <img src="img/defaultUser.png" class="img-fluid rounded-pill">
+                        <h6 class="font-weight-bold m-0 mt-2">[[${userLog.prenom}]] [[${userLog.nom}]]</h6>
+                        <p class="small text-muted m-0">[[${userLog.email}]]</p>
+                     </div>
+                     <div class="account-sections">
+                        <ul class="list-group">
+                           <a th:href="@{/my_account}" class="text-decoration-none text-dark">
+                              <li class="border-bottom bg-white d-flex align-items-center p-3">
+                                 <i class="icofont-user osahan-icofont bg-danger"></i>Mon Compte
+                                 <span class="badge badge-success p-1 badge-pill ml-auto"><i class="icofont-simple-right"></i></span>
+                              </li>
+                           </a>
+                           <a th:href="@{/logout}" class="text-decoration-none text-dark">
+                              <li class="border-bottom bg-white d-flex  align-items-center p-3">
+                                 <i class="icofont-lock osahan-icofont bg-danger"></i> Déconnexion
+                              </li>
+                           </a>
+                        </ul>
+                     </div>
+                  </div>
+               </div>
+               <div class="col-lg-8 p-4 bg-white rounded shadow-sm">
+                  <h4 class="mb-4 profile-title">Mon Compte</h4>
+                  <div id="edit_profile">
+                     <div class="p-0">
+                        <form th:action="@{/editAccount}"  method="POST" th:Object="${userId}">
+                           <div class="form-group">
+                              <label for="exampleInputName2">Id</label>
+                              <input type="number"  th:field="*{id}" class="form-control" id="exampleInputName2" readonly>
+                           </div>
+                           <div class="form-group">
+                              <label for="exampleInputName3">Prénom</label>
+                              <input type="text" class="form-control" id="exampleInputName3" th:field="*{prenom}">
+                           </div>
+                           <div class="form-group">
+                              <label for="exampleInputName1">Nom</label>
+                              <input type="text" class="form-control" id="exampleInputName1" th:field="*{nom}">
+                           </div>
+                           <div class="form-group">
+                              <label for="exampleInputNumber4">Matricule</label>
+                              <input type="text" class="form-control" id="exampleInputNumber4" th:field="*{matricule}">
+                           </div>
+                           <div class="form-group">
+                              <label for="exampleInputNumber5">Mot de passe</label>
+                              <input type="password" class="form-control" id="exampleInputNumber5" name="password">
+                           </div>
+                           <div class="form-group">
+                              <label for="exampleInputNumber1">Téléphone</label>
+                              <input type="number" class="form-control" id="exampleInputNumber1" th:field="*{telephone}">
+                           </div>
+                           <div class="form-group">
+                              <label for="exampleInputEmail1">Email</label>
+                              <input type="email" class="form-control" id="exampleInputEmail1" th:field="*{email}">
+                           </div>
+                              <div class="form-group">
+                              <label for="exampleInputPassword5">Ufr : </label><strong></strong>
+                                 <input type="text" th:field="*{ufr.nom}" readonly>
+                              <select id="exampleInputPassword5" class="form-control" name="ufrs">
+                                 <option  selected>Changer UFR</option>
+                                 <option th:each="ufr : ${ufrs}" th:text="${ufr.nom}" >[[${ufr.nom}]]</option>
+                              </select>
+                              </div>
+                           <div class="form-group row">
+                              <label for="exampleInputPassword6">Departement : </label>
+                              <input type="text" th:field="*{departement.nom}" readonly>
+                              <select id="exampleInputPassword6" class="form-control" name="departements">
+                                 <option selected>Changer Departement</option>
+                                 <option  th:each="departement : ${departements}" th:text="${departement.nom}">[[${departement.nom}]]</option>
+                              </select>
+                           </div>
+                          <!-- <div class="form-group">
+                              <label for="exampleInputPassword7">Role</label>
+                              <select id="exampleInputPassword7" class="form-control selectpicker" title="select rol .."  multiple data-actions-box="false" name="role">
+                                 <option  ></option>
+                              </select>
+                           </div>-->
+                           <div class="text-center">
+                              <button type="submit" class="btn btn-success btn-block btn-lg">Modifier profil</button>
+                           </div>
+                        </form>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </section>
+
+      <nav th:replace="/fragments :: navAfterSection"></nav>
+      <!-- footer -->
+      <!-- footer -->
+      <footer th:replace="/fragments :: footer"></footer>
+      <!-- Bootstrap core JavaScript -->
+
+      <div th:replace="/fragments :: script"></div>
+
+   </body>
+</html>

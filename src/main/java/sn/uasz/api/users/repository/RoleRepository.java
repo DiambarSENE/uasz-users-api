@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository;
 import sn.uasz.api.users.model.RoleDto;
 
 
-import java.util.List;
 
 @Repository
 public interface RoleRepository extends CrudRepository<RoleDto, Long> {

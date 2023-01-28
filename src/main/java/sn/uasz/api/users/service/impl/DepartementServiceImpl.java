@@ -2,14 +2,13 @@ package sn.uasz.api.users.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import sn.uasz.api.users.exception.UserNotExistsException;
 import sn.uasz.api.users.mapper.DepartementMapper;
 import sn.uasz.api.users.model.DepartementDto;
-import sn.uasz.api.users.model.UfrDto;
 import sn.uasz.api.users.repository.DepartementRepository;
 import sn.uasz.api.users.service.DepartementService;
 import sn.uasz.spi.users.model.Departement;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -21,12 +20,15 @@ public class DepartementServiceImpl implements DepartementService {
     private DepartementMapper departementMapper;
     @Override
     public void createDepartement(Departement departement) {
-        System.out.println("input ufr: " + departement.toString());
         DepartementDto departementDto = departementMapper.mapToDepartementDto(departement);
-        departementDto.setDateCreation(String.valueOf(new Date()));
+
+        departementDto.setDateCreation(asString(new Date()));
         departementRepository.save(departementDto);
     }
-
+    private String asString(Date date) {
+        return date != null ? new SimpleDateFormat( "yyyy-MM-dd" )
+                .format( date ) : null;
+    }
     @Override
     public void deleteDepartement(Integer integer) {
 
@@ -36,14 +38,16 @@ public class DepartementServiceImpl implements DepartementService {
     @Override
     public List<Departement> getAllDepartement() {
         List<DepartementDto> listDepartement  = (List<DepartementDto>) departementRepository.findAll();
-        if(listDepartement.isEmpty())
-            throw new UserNotExistsException("Aucun departement n'est disponible");
+        //if(listDepartement.isEmpty())
+           // throw new UserNotExistsException("Aucun departement n'est disponible");
         return departementMapper.mapToDepartementList(listDepartement);
     }
 
     @Override
     public void updateDepartement(Departement departement) {
         DepartementDto departementDto = departementMapper.mapToDepartementDto(departement);
+        departementDto.setNom(departement.getNom());
+        departementDto.setDateCreation(asString(new Date()));
         departementRepository.save(departementDto);
     }
 

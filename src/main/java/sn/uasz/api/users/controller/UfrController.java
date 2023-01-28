@@ -25,7 +25,7 @@ public class UfrController implements UfrApi, UfrsApi {
     @Override
     public ResponseEntity<Void> createUfr(@Valid Ufr ufr) {
         ufrService.createUfr(ufr);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @DeleteMapping("/ufr/delete/{integer}")
@@ -35,7 +35,7 @@ public class UfrController implements UfrApi, UfrsApi {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    @GetMapping("/ufr/listeRole")
+    @GetMapping("/ufr/listeUfr")
     @Override
     public ResponseEntity<List<Ufr>> getAllUfr() {
         List<Ufr> listUfr =  ufrService.getAllUfr();

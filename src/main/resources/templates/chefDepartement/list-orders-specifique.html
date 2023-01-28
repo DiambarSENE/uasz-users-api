@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+
+<head  th:replace="/chefDepartement/fragments :: header">
+
+</head>
+
+<body>
+
+
+  <!--start wrapper-->
+  <div class="wrapper">
+    <!--start top header-->
+      <header th:replace="/chefDepartement/fragments :: topHeader"></header>
+       <!--end top header-->
+
+       <!--start sidebar -->
+      <aside th:replace="/chefDepartement/fragments ::sidebarWrapper"></aside>
+       <!--start sidebar -->
+
+       <!--start content-->
+          <main class="page-content">
+            <!--breadcrumb-->
+            <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+              <div class="breadcrumb-title pe-3">Chef de Departement</div>
+              <div class="ps-3">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Gestion des commandes Spécifiques</li>
+                  </ol>
+                </nav>
+              </div>
+            </div>
+            <!--end breadcrumb-->
+
+              <div class="row">
+                 <div class="col-12 col-lg-9 d-flex">
+                   <div class="card w-100">
+                     <div class="card-header py-3">
+                       <div class="row g-3">
+                        <div class="col-lg-4 col-6 col-md-3">
+                          <a th:href="@{'/export-to-csv'}"  class="btn btn-secondary"><i class="bi bi-printer-fill"></i> Import csv</a>
+                        </div>
+                      </div>
+                     </div>
+                     <div class="card-body">
+                       <div class="table-responsive">
+                        <table class="table align-middle" id="myTable">
+                          <thead class="table-light">
+                            <tr>
+                              <th>ID</th>
+                              <th>Departement</th>
+                              <th>User email</th>
+                              <th>Specifique</th>
+                              <th>Status</th>
+                              <th>Date</th>
+                              <th>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody >
+                            <tr th:each="commande : ${commandes}" th:if="${commande?.specifique} == 'specifique'">
+                              <td>[[*{commande.id}]]</td>
+                              <td>[[*{commande?.departement}]]</td>
+                              <td>[[*{commande.userEmail}]]</td>
+                              <td>[[*{commande?.specifique}]]</td>
+                              <td><span class="badge rounded-pill alert-success" >[[*{commande?.status?.nom}]]</span></td>
+                              <td>[[*{commande?.dateCreation}]]</td>
+                              <td>
+                               <div class="d-flex align-items-center gap-3 fs-6">
+                                 <a th:href="@{/chefDepartement/orders-detail/{id}(id=${commande.id})}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/update-orders/{id}(id=${commande.id})}" data-bs-target="#updateModalCom" class="text-warning updateButonCom" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                 <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/chefDepartement/delete-commande/{id}(id=${commande.id})}" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                               </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-lg-3 d-flex">
+                 <div class="card w-100">
+                   <div class="card-header py-3">
+                     <h5 class="mb-0">Filtre commande par status</h5>
+                   </div>
+                   <div class="card-body">
+                     <form class="row g-3" th:action="@{/chefDepartement/list-orders}" method="get">
+                       <div class="col-12">
+                         <label class="form-label">Status commande</label>
+                           <select name="nomStatus" class="form-select" >
+                               <option class="form-control" th:each="status : ${statusList}">[[*{status.nom}]]</option>
+                           </select>
+                       </div>
+                       <div class="col-12">
+                         <div class="d-grid">
+                           <button class="btn btn-primary">Filtre commande</button>
+                         </div>
+                       </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div><!--end row-->
+
+          </main>
+       <!--end page main-->
+
+
+       <!--start overlay-->
+        <div class="overlay nav-toggle-icon"></div>
+       <!--end overlay-->
+
+        <!--Start Back To Top Button-->
+        <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+        <!--End Back To Top Button-->
+      <!--start switcher-->
+      <div th:replace="/chefDepartement/fragments :: switcherBody"></div>
+      <!--end switcher-->
+
+  </div>
+  <!--end wrapper-->
+  <div class="modal fade" id="updateModalCom" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Modifier Status Commande</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form th:action="@{/editOrder}" method="POST">
+          <div class="modal-body">
+            <div class="form-group">
+              <input type="hidden" class="form-control" id="idEdit" name="id" readonly>
+            </div>
+            <div class="form-group">
+              <label for="nomDepartement" class="col-form-label">Departement:</label>
+              <input type="text" class="form-control" id="nomDepartement" name="departement" readonly>
+            </div>
+            <div class="form-group">
+              <label for="nomDateCreation" class="col-form-label">Date commande:</label>
+              <input type="text" class="form-control" id="nomDateCreation" name="dateCreation">
+            </div>
+            <div class="form-group">
+              <label for="nomEmail" class="col-form-label">Email:</label>
+              <input type="text" class="form-control" id="nomEmail"  name="userEmail" readonly>
+            </div>
+            <div class="form-group">
+              <input type="hidden" class="form-control" id="nomPanier"  readonly>
+            </div>
+            <div class="form-group">
+
+              <label class="form-label">Changer Status</label>
+              <select class="form-select" name="statusNom">
+                <option  th:each="status : ${statusList}" th:text="${status.nom}" id="nomStatus">[[*{status.nom}]]</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Modifier</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <div th:replace="/chefDepartement/fragments :: modalDelete"></div>
+  <!-- Bootstrap bundle JS -->
+  <div th:replace="/chefDepartement/fragments :: footerScript"></div>
+  <script>
+    $(document).ready( function () {
+    $('#myTable').DataTable();
+    } );
+  </script>
+
+</body>
+
+</html>

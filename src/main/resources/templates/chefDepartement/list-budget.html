@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fr" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+
+<head  th:replace="/chefDepartement/fragments :: header">
+
+</head>
+
+<body>
+
+  <!--start wrapper-->
+  <div class="wrapper">
+    <!--start top header-->
+      <header th:replace="/chefDepartement/fragments :: topHeader"></header>
+       <!--end top header-->
+
+       <!--start sidebar -->
+      <aside th:replace="/chefDepartement/fragments ::sidebarWrapper"></aside>
+       <!--start sidebar -->
+
+       <!--start content-->
+          <main class="page-content">
+            <!--breadcrumb-->
+            <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+              <div class="breadcrumb-title pe-3">Chef de Departement</div>
+              <div class="ps-3">
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0 p-0">
+                    <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Gestion du Budget</li>
+                  </ol>
+                </nav>
+              </div>
+            </div>
+            <!--end breadcrumb-->
+
+              <div class="row">
+                 <div class="col-12 col-lg-9 d-flex">
+                   <div class="card w-100">
+                     <div class="card-header py-3">
+                       <div class="row g-3">
+
+                        <div class="col-lg-4 col-6 col-md-3">
+                          <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addModalBudget" >Ajouter budget</button>
+                        </div>
+                      </div>
+                     </div>
+                     <div class="card-body">
+                       <div class="table-responsive">
+                         <table class="table align-middle" id="myTable">
+
+                           <thead class="table-light">
+                           <tr>
+                             <th>ID</th>
+                             <th>date de creation</th>
+                             <th>total budget materiel</th>
+                             <th>Action</th>
+                           </tr>
+                           </thead>
+                           <tbody >
+                           <tr th:each="budget : ${budgetList}" >
+                             <td>[[*{budget.id}]]</td>
+                             <td>[[*{budget?.dateCreation}]]</td>
+                             <td>[[*{budget?.budgetMateriel}]] FCFA</td>
+                             <td>
+                               <div class="d-flex align-items-center gap-3 fs-6">
+                                 <a th:href="@{/chefDepartement/budgetById/{id}(id=${budget.id})}" data-bs-target="#findModalBudget" class="text-primary findButonBudget" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/budgetById/{id}(id=${budget.id})}" data-bs-target="#updateModalBudget" class="text-warning updateButonBudget" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/deleteBudget/{id}(id=${budget.id})}" data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                               </div>
+                             </td>
+                           </tr>
+                           </tbody>
+                         </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div><!--end row-->
+
+          </main>
+       <!--end page main-->
+
+
+       <!--start overlay-->
+        <div class="overlay nav-toggle-icon"></div>
+       <!--end overlay-->
+
+        <!--Start Back To Top Button-->
+        <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+        <!--End Back To Top Button-->
+      <!--start switcher-->
+      <div th:replace="/chefDepartement/fragments :: switcherBody"></div>
+      <!--end switcher-->
+
+  </div>
+  <!--end wrapper-->
+  <div class="modal fade" id="addModalBudget" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel1">Ajouter</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form th:action="@{/createBudget}" method="POST" id="budget" name="budgetInfo" th:object="${budget}">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="budgetMateriel" class="col-form-label">Somme total budget materiel:</label><del> <label id="lblBudgetMateriel" style="color:red">*</label></del>
+              <input type="number" min="0" class="form-control" id="budgetMateriel" name="budgetMateriel">
+            </div>
+            <div class="form-group">
+              <label for="budgetMaterielSpecifique" class="col-form-label">Budget Materiel specifique:</label><del> <label id="lblBudgetMaterielSpecifique" style="color:red">*</label></del>
+              <input type="number" min="0" class="form-control" id="budgetMaterielSpecifique" name="budgetMaterielSpecifique">
+            </div>
+            <div class="form-group">
+              <label for="nombreDePersonne" class="col-form-label">Nombre de personne allouer un budget :</label><del> <label id="lblNombreDePersonne" style="color:red">*</label></del>
+              <input type="number" min="0" class="form-control" id="nombreDePersonne" name="nombreDePersonne">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" >Close</button>
+            <button type="submit" class="btn btn-primary" >Ajouter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="updateModalBudget" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Modification</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form th:action="@{/update-budget}" method="POST">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="idEdit" class="col-form-label">Id:</label>
+              <input type="number" class="form-control" id="idEdit" name="id" readonly>
+            </div>
+            <div class="form-group">
+              <label for="budgetMateriel" class="col-form-label">Budget materiel:</label>
+              <input type="number" min="0" class="form-control" id="budgetMaterielEdit" name="budgetMateriel">
+            </div>
+            <div class="form-group">
+              <label for="budgetMaterielSpecifique" class="col-form-label">Budget Materiel specifique:</label>
+              <input type="number" min="0" class="form-control" id="budgetMaterielSpecifiqueEdit" name="budgetMaterielSpecifique">
+            </div>
+            <div class="form-group">
+              <label for="nombreDePersonne" class="col-form-label">Nombre de personne allouer un budget :</label>
+              <input type="number" min="0" class="form-control" id="nombreDePersonneEdit" name="nombreDePersonne">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" >Close</button>
+            <button type="submit" class="btn btn-primary" >Ajouter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="findModalBudget" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel2" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel2">Detail du Budget </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="row row-cols-1 row-cols-xl-2 row-cols-xxl-3">
+            <div class="col">
+              <div class="card border shadow-none radius-10">
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="info">
+                      <p class="mb-1"><strong>Total du budget</strong> : <strong class="btn alert-success radius-30 px-4"> <span id="budgetMaterielFind"></span> FCFA</strong></p>
+                      <p class="mb-1"><strong>Somme specifique</strong> : <strong class="btn alert-success radius-30 px-4"> <span id="budgetMaterielSpecifiqueFind"></span> FCFA</strong></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="card border shadow-none radius-10">
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="info">
+                      <p class="mb-1"><strong>Nombre de personne</strong>  : <strong class="btn alert-success radius-30 px-4"><span id="nombreDePersonneFind"></span></strong></p>
+                      <p class="mb-1"><strong>Somme allouer par personne</strong>  : <strong class="btn alert-success radius-30 px-4"><span id="sommePourChaquePersonneFind"></span> FCFA</strong></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="card border shadow-none radius-10">
+                <div class="card-body">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="info">
+                        <p class="mb-1"><strong>date de creation</strong> : <strong class="btn alert-success radius-30 px-4"><span id="dateCreationFind"></span></strong> </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" >Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="/chefDepartement/fragments :: modalDelete"></div>
+
+
+
+  <!-- Bootstrap bundle JS -->
+  <div th:replace="/chefDepartement/fragments :: footerScript"></div>
+  <script>
+    $(document).ready( function () {
+    $('#myTable').DataTable();
+    } );
+  </script>
+
+</body>
+
+</html>

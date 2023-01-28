@@ -1,123 +1,204 @@
 <!doctype html>
-<html lang="en" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" class="minimal-theme" xmlns:th="http://www.thymeleaf.org">
 
 <head  th:replace="/admin/fragments :: header">
 </head>
 
 <body>
+<div class="wrapper">
+    <!--start top header-->
+    <header th:replace="/admin/fragments :: topHeader"></header>
+    <!--end top header-->
 
-<!--start top header-->
-<header th:replace="/admin/fragments :: topHeader"></header>
-<!--end top header-->
-
-<!--start sidebar -->
-<aside  th:replace="/admin/fragments ::sidebarWrapper"></aside>
+    <!--start sidebar -->
+    <aside  th:replace="/admin/fragments ::sidebarWrapper"></aside>
 
 
-<!--start content-->
-<main class="page-content">
-  <!--breadcrumb-->
-  <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-    <div class="breadcrumb-title pe-3">Espace Administrateur</div>
-    <div class="ps-3">
-      <nav aria-label="breadcrumb">
-        <ol class="breadcrumb mb-0 p-0">
-          <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
-          </li>
-          <li class="breadcrumb-item active" aria-current="page">Liste des departements</li>
-        </ol>
-      </nav>
-    </div>
-  </div>
-  <!--end breadcrumb-->
+    <!--start content-->
+    <main class="page-content">
+      <!--breadcrumb-->
+      <div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+        <div class="breadcrumb-title pe-3">Espace Administrateur</div>
+        <div class="ps-3">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 p-0">
+              <li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page">Gestion des departements</li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+      <!--end breadcrumb-->
 
-  <div class="card">
-    <div class="card-body">
-        <div class="d-flex align-items-center">
-        <a class="mb-0 btn btn-light" type="button" th:href="@{/admin/add-new-departement}">
-          ajouter un nouveau departement
-        </a>
-        <form class="ms-auto position-relative">
-          <div class="position-absolute top-50 translate-middle-y search-icon px-3"><i class="bi bi-search"></i></div>
-          <input class="form-control ps-5" type="text" placeholder="search">
-        </form>
-         </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-12 col-lg-12 d-flex">
-                <div class="card border shadow-none w-100">
-                  <div class="card-body">
-                    <div th:if="${tailleList == 0}">
-                      <p>Aucun departement trouve</p>
-                    </div>
-                    <div class="table-responsive">
-                      <table class="table align-middle"  th:if="${tailleList > 0}">
-                        <thead class="table-light">
-                        <tr>
-                          <th><input class="form-check-input" type="checkbox"></th>
-                          <th>ID</th>
-                          <th>Nom</th>
-                          <th>Date de creation</th>
-                          <th>Action</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="departement : ${ListDepartement}">
-                          <td><input class="form-check-input" type="checkbox"></td>
-                          <td>#[[*{departement.id}]]</td>
-                          <td>[[*{departement.nom}]]</td>
-                          <td>[[*{departement.dateCreation}]]</td>
-                          <td>
-                            <div class="d-flex align-items-center gap-3 fs-6">
-                              <a th:href="@{/admin/find-departement/{id}(id = ${departement.id})}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                              <a th:href="@{/admin/update-departement/{id}(id=${departement.id})}" class="text-warning" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                              <a th:href="@{/admin/deleteDepartement/{id}(id=${departement.id})}" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                            </div>
-                          </td>
-                        </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                    <nav class="float-end mt-0" aria-label="Page navigation">
-                      <ul class="pagination">
-                        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">3</a></li>
-                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                      </ul>
-                    </nav>
-                  </div>
+      <div class="card">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal" >ajouter un nouveau departement</button>
                 </div>
+                 <div class="card-body">
+                   <div class="row">
+                     <div class="col-12 col-lg-12 d-flex">
+                       <div class="card border shadow-none w-100">
+                         <div class="card-body">
+                           <div>
+                             <p th:if="${tailleList == 0}">Aucun departement trouve</p>
+                           </div>
+                           <div class="table-responsive">
+                             <table class="table align-middle"  th:if="${tailleList >= 0}" id="myTable">
+                               <thead class="table-light">
+                               <tr>
+                                 <th>ID</th>
+                                 <th>Nom</th>
+                                 <th>Date de creation</th>
+                                 <th>Action</th>
+                               </tr>
+                               </thead>
+                               <tbody>
+                               <tr th:each="departement : ${ListDepartement}">
+                                 <td><b>[[*{departement?.id}]]</b></td>
+                                 <td>[[*{departement?.nom}]]</td>
+                                 <td>[[*{departement?.dateCreation}]]</td>
+                                 <td>
+                                   <div class="d-flex align-items-center gap-3 fs-6">
+                                     <a th:href="@{/admin/find-departement/{id}(id = ${departement.id})}" data-bs-target="#findModal" class="text-primary findButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
+                                     <a th:href="@{/admin/update-departement/{id}(id=${departement.id})}" data-bs-target="#updateModal" class="text-warning updateButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                     <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/admin/deleteDepartement/{id}(id=${departement.id})}" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                   </div>
+                                 </td>
+                               </tr>
+                               </tbody>
+                             </table>
+                           </div>
+                         </div>
+                       </div>
+                     </div>
+                   </div><!--end row-->
               </div>
-            </div><!--end row-->
-          </div>
-    </div>
-  </div>
+        </div>
+      </div>
 
-</main>
-<!--end page main-->
+    </main>
+    <!--end page main-->
 
 
-<!--start overlay-->
-<div class="overlay nav-toggle-icon"></div>
-<!--end overlay-->
+    <!--start overlay-->
+    <div class="overlay nav-toggle-icon"></div>
+    <!--end overlay-->
 
-<!--Start Back To Top Button-->
-<a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
-<!--End Back To Top Button-->
+    <!--Start Back To Top Button-->
+    <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+    <!--End Back To Top Button-->
 
-<!--start switcher-->
-<div th:replace="/admin/fragments :: switcherBody"></div>
-<!--end switcher-->
+    <!--start switcher-->
+    <div th:replace="/admin/fragments :: switcherBody"></div>
+    <!--end switcher-->
 
 </div>
 <!--end wrapper-->
+<div class="modal fade" id="addModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel1">Ajouter Departement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form th:action="@{/createDepart}" method="POST" id="departementInfo">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="nomAdd" class="col-form-label">Nom:</label><del><label id="lblNom" style="color:red">*</label></del>
+            <input type="text" class="form-control" id="nomAdd" name="nom">
 
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Ajouter</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="updateModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Modifier Departement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form th:action="@{/editDepartement}" method="POST">
+        <div class="modal-body">
+          <div class="form-group">
+            <!--<label for="idEdit" class="col-form-label">Id:</label>-->
+            <input type="hidden" class="form-control" id="idEdit" name="id">
+          </div>
+          <div class="form-group">
+            <label for="nomEdit" class="col-form-label">Nom:</label>
+            <input type="text" class="form-control" id="nomEdit" name="nom">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Modifier</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="findModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Detail departement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="idFind" class="col-form-label">Id:</label>
+            <input type="text" class="form-control" id="idFind" readonly>
+          </div>
+          <div class="form-group">
+            <label for="nomFind" class="col-form-label">Nom:</label>
+            <input type="text" class="form-control" id="nomFind" name="nom" readonly>
+          </div>
+          <div class="form-group">
+            <label for="dateCreationFind" class="col-form-label">Date de creation:</label>
+            <input type="text" class="form-control" id="dateCreationFind" name="dateCreation" readonly>
+          </div>
+          <div class="form-group">
+            <label for="userIdFind" class="col-form-label">Cree par l'administrateur de l'identifiant :</label>
+            <input type="text" class="form-control" id="userIdFind" readonly>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div th:replace="/admin/fragments :: modalDelete"></div>
 
 <!-- Bootstrap bundle JS -->
 <div th:replace="/admin/fragments :: footerScript"></div>
 
+<script>
+    $(document).ready( function () {
+    $('#myTable').DataTable();
+    } );
+  </script>
 
 
 </body>

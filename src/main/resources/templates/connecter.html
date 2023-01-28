@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="/fragments :: head">
+</head>
+   <body class="fixed-bottom-padding">
+
+   <div th:replace="/fragments :: top-bar"></div>
+   <div th:replace="/fragments :: top-wrapper"></div>
+
+      <section class="osahan-main-body osahan-signin-main">
+         <div class="container">
+            <div class="row d-flex align-items-center justify-content-center vh-100">
+               <!--<div class="landing-page shadow-sm bg-success col-lg-6">
+                <a class="position-absolute btn-sm btn btn-outline-light m-4 zindex" href="#">Skip <i class="icofont-bubble-right"></i></a>                  <div class="osahan-slider m-0">
+                     <div class="osahan-slider-item text-center">
+                        <div class="d-flex align-items-center justify-content-center vh-100 flex-column">
+                           <i class="icofont-sale-discount display-1 text-warning"></i>
+                           <h4 class="my-4 text-white">Best Prices & Offers</h4>
+                           <p class="text-center text-white-50 mb-5 px-4">Cheaper prices than your local<br>supermarket, great cashback offers to top it off.</p>
+                        </div>
+                     </div>
+                     <div class="osahan-slider-item text-center">
+                        <div class="d-flex align-items-center justify-content-center vh-100 flex-column">
+                           <i class="icofont-cart display-1 text-warning"></i>
+                           <h4 class="my-4 text-white">Wide Assortment</h4>
+                           <p class="text-center text-white-50 mb-5 px-4">Choose from 5000+ products across food<br>, personal care, household & other categories.</p>
+
+                        </div>
+                     </div>
+                     <div class="osahan-slider-item text-center">
+                        <div class="d-flex align-items-center justify-content-center vh-100 flex-column">
+                           <i class="icofont-support-faq display-1 text-warning"></i>
+                           <h4 class="my-4 text-white">Easy Returns</h4>
+                           <p class="text-center text-white-50 mb-5 px-4">Not satisfied with a product? Return<br> it at the doorstep & get a refund within hours.</p>
+
+                        </div>
+                     </div>
+                  </div>
+               </div>-->
+               <div class="col-lg-6 pl-lg-5">
+                  <div class="osahan-signin shadow-sm bg-white p-4 rounded">
+                     <div class="p-2">
+                        <h2 class="my-0">Content de te revoir</h2>
+                        <p class="small mb-4">Connectez-vous pour continuer.</p>
+                        <div th:if="${param.error}">
+                           <div class="alert alert-danger">
+                              Email ou  mot de passe invalide.
+                           </div>
+                        </div>
+                        <form autocomplete="on" action="#" th:action="@{/connecter}" method="POST">
+                           <div class="form-group">
+                              <label for="exampleInputEmail1">Email</label>
+                              <input placeholder="Entrez votre adresse email" name="username" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
+                           </div>
+                           <div class="form-group">
+                              <label for="exampleInputPassword1">Mot de passe</label>
+                              <input placeholder="Entrez votre mot de passe" type="password" name="password" class="form-control" id="exampleInputPassword1">
+                           </div>
+                           <button type="submit" class="btn btn-success btn-lg rounded btn-block">S'identifier</button>
+                        </form>
+                        <p class="text-center mt-3 mb-0"><a  class="text-dark">Vous n'avez pas de compte ?  Demandez à l'administrateur!</a></p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </section>
+   <div th:replace="/fragments :: script"></div>
+   </body>
+</html>

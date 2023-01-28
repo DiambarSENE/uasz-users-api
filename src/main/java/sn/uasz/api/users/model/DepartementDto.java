@@ -1,13 +1,12 @@
 package sn.uasz.api.users.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.util.Collection;
+
 
 @Entity
 @Table(name = "Departements")
@@ -20,7 +19,7 @@ public class DepartementDto implements Serializable {
     @Column(name = "id")
     public Integer id;
 
-    @Column(name = "nom")
+    @Column(name = "nom",unique = true, nullable = false)
     public String nom;
 
     @Column(name = "dateCreation")

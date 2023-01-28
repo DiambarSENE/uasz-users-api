@@ -1,36 +1,19 @@
-package sn.uasz.api.users.webController;
+
+        package sn.uasz.api.users.webController;
 
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import sn.uasz.api.users.client.ClientCategorie;
-import sn.uasz.api.users.client.ClientCommande;
-import sn.uasz.api.users.client.ClientPanier;
-import sn.uasz.api.users.client.ClientProduct;
-import sn.uasz.api.users.model.*;
-import sn.uasz.api.users.service.DepartementService;
-import sn.uasz.api.users.service.RoleService;
-import sn.uasz.api.users.service.UfrService;
-import sn.uasz.api.users.service.UserService;
-import sn.uasz.spi.users.model.Departement;
-import sn.uasz.spi.users.model.Role;
-import sn.uasz.spi.users.model.Ufr;
-import sn.uasz.spi.users.model.User;
+        import lombok.extern.slf4j.Slf4j;
+        import org.springframework.beans.factory.annotation.Autowired;
+        import org.springframework.stereotype.Controller;
+        import org.springframework.ui.Model;
+        import org.springframework.validation.BindingResult;
+        import org.springframework.web.bind.annotation.*;
+        import sn.uasz.api.users.model.*;
+        import sn.uasz.api.users.service.RoleService;
+        import sn.uasz.api.users.service.UserService;
+        import sn.uasz.spi.users.model.Role;
 
-import javax.servlet.http.HttpServletRequest;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.Principal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+        import java.security.Principal;
 
 @Slf4j
 @Controller
@@ -42,56 +25,61 @@ public class WebRole {
     private RoleService roleService;
 
 
-//===================       Role             ===========================================================
-    @GetMapping("/admin/add-new-role")
-    public String createRole(Model model) {
-        model.addAttribute("role", new Role());
-        model.addAttribute("rolesList", roleService.getAllRole());
-        return "/admin/add-new-role";
-    }
+    //===================       Role             ===========================================================
     @GetMapping("/admin/list-role")
-    public String listRole(Model model) {
+    public String listRole(Model model,Principal principal) {
+        if (principal == null){
+            return "/connecter";
+        }
+        String username = principal.getName();
+        String userEmail = userService.findByEmail(username).getPrenom();
+        model.addAttribute("nomAdmin", userEmail);
+
         model.addAttribute("rolesList", roleService.getAllRole());
         model.addAttribute("tailleList", roleService.getAllRole().size());
         return "/admin/list-role";
     }
-    @PostMapping("/createRole")
-    public String CreateRole(@ModelAttribute Role role, Principal principal ) {
-        //  if (principal == null){
-        //    return "redirect:/connexion";
-        // }else {
-        //   String username = principal.getName();
 
-        UserDto user = userService.findByEmail("d.sene2@gmail.com");
+   @PostMapping("/createRole")
+    public String CreateRole(@ModelAttribute("role") Role role, Principal principal, BindingResult result ) {
+        if (principal == null){
+            return "redirect:/connecter";
+        }
+        String username = principal.getName();
+
+        UserDto user = userService.findByEmail(username);
+
         role.setUserId(Math.toIntExact(user.getId()));
         roleService.addRole(role);
-        return "redirect:/admin/add-new-role";
+        //if (result.hasErrors()){
+          // return "redirect:/admin/list-role :: error";
+         //}
+
+        return "redirect:/admin/list-role";
     }
+
     @GetMapping("/admin/deleteRole/{id}")
     public String deleteRole(@PathVariable("id") Integer id) {
         roleService.deleteRole(id);
         return "redirect:/admin/list-role";
     }
     @GetMapping("/admin/find-role/{id}")
-    public String findRoleByNom(@PathVariable("id") int id, Model model) {
-        model.addAttribute("roleId", roleService.getRoleById((long) id));
-        return "/admin/detail-role";
+    @ResponseBody
+    public Role findRoleByNom(@PathVariable("id") int id, Model model) {
+        return roleService.getRoleById((long) id);
     }
-    @GetMapping("/admin/update-role/{id}")
-    public String updateRole(@PathVariable("id") Integer id, Model model) {
-        model.addAttribute("roleId", roleService.getRoleById(Long.valueOf(id)));
-        model.addAttribute("roles",  roleService.getAllRole());
-        model.addAttribute("roleUpdate", new Role());
-        return "/admin/update-role";
+    @GetMapping("/admin/updaterole")
+    @ResponseBody
+    public Role upRole(Integer id, Model model) {
+        return roleService.getRoleById(Long.valueOf(id));
     }
-
     @PostMapping("/editRole")
-    public String editRole(@ModelAttribute Role role) {
+    public String ediRole(@ModelAttribute Role role) {
         roleService.addRole(role);
-        return "redirect:/admin/add-new-role";
+        return "redirect:/admin/list-role";
     }
 
- //===================   and     Role                    ===========================================================
+    //===================   and     Role                    ===========================================================
 
 
 

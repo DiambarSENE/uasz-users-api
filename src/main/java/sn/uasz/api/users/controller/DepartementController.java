@@ -27,8 +27,6 @@ public class DepartementController implements DepartementApi, DepartementsApi {
     @PostMapping("/createDepartement")
     @Override
     public ResponseEntity<Void> createDepartement(@Valid Departement departement) {
-        log.info("creation d'un nouveau utilisateur");
-
         departementService.createDepartement(departement);
         return new ResponseEntity<>(HttpStatus.OK);
     }

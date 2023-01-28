@@ -24,18 +24,14 @@ public class ClientLigne {
     final static CloseableHttpClient httpclient = HttpClients.createDefault();
 
     public static void modifierLigne(Ligne ligne) throws Exception {
-        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/updateLigne");
-
-        HttpPut httpget = new HttpPut(URL);
-        //System.out.println("Executing request " + httpget.getRequestLine());
+        HttpPut httpget = new HttpPut("http://localhost:8083/sn/uasz/v1/orders-api/updateLigne");
         ObjectMapper mapper = new ObjectMapper();
         StringEntity json = new StringEntity(mapper.writeValueAsString(ligne), ContentType.APPLICATION_JSON);
         httpget.setEntity(json);
         try(CloseableHttpResponse reponse = httpclient.execute(httpget)){
             int status = reponse.getStatusLine().getStatusCode();
-            log.info("status" + status);
-            if (status < 200 || status > 303 ){
-                throw new ImpossibleAjouterProduit("status ligne commande modifier avec succes" + status);
+            if (status != 200){
+                System.out.println("impossible de modfier le statu" + status);
 
             }
         }catch (Exception e){
@@ -46,14 +42,11 @@ public class ClientLigne {
         String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/getLigneId/%d", ligneId);
 
         HttpGet httpget = new HttpGet(URL);
-        //System.out.println("Executing request " + httpget.getRequestLine());
-
         CloseableHttpResponse response = httpclient.execute(httpget);
         HttpEntity entity = response.getEntity();
-        //System.out.println("------------------------- "+EntityUtils.toString(entity));
         int status = response.getStatusLine().getStatusCode();
 
-        if (status < 200 || status > 302) {
+        if (status != 200 ) {
             System.out.println("mauvais connexion  " + status);
         }
         ObjectMapper mapper = new ObjectMapper();
@@ -63,24 +56,21 @@ public class ClientLigne {
         });
         return ligne;
     }
-    /*
-    public static void deleteLignebyid(Integer ligneId) throws Exception {
-        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/deleteLigneId/%d", ligneId);
+
+    public static void deleteLignebyid(Integer ligneId, String nomDepar) throws Exception {
+        String URL = String.format("http://localhost:8083/sn/uasz/v1/orders-api/deleteLigneId/%d/%s", ligneId,nomDepar);
 
         HttpDelete httpDelete = new HttpDelete(URL);
-        //System.out.println("Executing request " + httpget.getRequestLine());
-
         CloseableHttpResponse response = httpclient.execute(httpDelete);
-        HttpEntity entity = response.getEntity();
-        //System.out.println("------------------------- "+EntityUtils.toString(entity));
+       // HttpEntity entity = response.getEntity();
         int status = response.getStatusLine().getStatusCode();
 
-        if (status < 200 || status > 302) {
+        if (status != 200 ) {
             System.out.println("mauvais connexion  " + status);
         }
 
     }
 
-     */
+
 
 }

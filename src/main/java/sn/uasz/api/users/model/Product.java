@@ -3,17 +3,17 @@ package sn.uasz.api.users.model;
 
 import lombok.Data;
 
-import javax.persistence.ManyToOne;
+import javax.persistence.Column;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+
 
 
 @Data
 public class Product {
 
     public Long id;
+    @Column(name = "nom",unique = true, nullable = false)
     public String nom;
     public Long reference;
     public String libele;

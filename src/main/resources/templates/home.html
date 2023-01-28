@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
    <head th:replace="/fragments :: head">
       <!--  <base href="http://localhost:8080/">Slick Slider -->
    </head>
@@ -9,6 +9,7 @@
    <!-- End Dark mode -->
    <div class="fixed-top">
       <div th:replace="/fragments :: top-bar"></div>
+      <div th:replace="/fragments :: border-bottom"></div>
       <!-- Nav bar -->
       <div th:replace="/fragments :: top-navBar"></div>
       <!-- bread_cum -->
@@ -31,8 +32,9 @@
                            <div class="categories-slider" >
                               <div class="col-c" th:each="categories : ${categorie}">
                                  <div class="bg-white shadow-sm rounded text-center my-2 px-2 py-3 c-it">
-                                    <a th:href="@{/listproduit/{id}(id = ${categories.id})}">
+                                    <a th:href="@{/listproduitByCategorie/{id}(id = ${categories.id})}">
                                        <img th:src="@{'./assets/images/categorie/' + ${categories.images}}"  class="img-fluid px-2 mx-auto">
+                                       <img th:src="@{./assets/images/starter1.jpg}" alt="" th:if="${categories.images} == null">
                                        <p class="m-0 pt-2 text-muted text-center">[[*{categories.nom}]]</p>
                                     </a>
                                  </div>
@@ -47,40 +49,43 @@
                         <!-- pick today -->
                         <div class="pick_today">
                            <div class="row">
-                              <div class="col-6 col-md-3 mb-3" th:each="produit : ${produits}">
+                              <div class="col-6 col-md-3 mb-3" th:each="produit : ${produits.content}" >
                                  <div class="list-card bg-white h-100 rounded overflow-hidden position-relative shadow-sm">
                                     <div class="list-card-image">
-                                       <a th:href="@{/find-product/{id}(id = ${produit.id})}" class="text-dark " >
-                                          <div class="member-plan position-absolute"><span class="badge m-3 badge-danger">10%</span></div>
+                                       <a th:href="@{/find-product/{id}(id = ${produit.id})}" class="text-dark">
+                                          <!--<div class="member-plan position-absolute"><span class="badge m-3 badge-warning">5%</span></div>-->
                                           <div class="p-3">
                                              <img th:src="@{'./assets/images/products/' +${produit.images}}" class="img-fluid item-img w-100 mb-3">
+                                             <img th:src="@{./assets/images/starter1.jpg}" alt="" th:if="${produit.images} == null">
                                              <h6>[[*{produit.nom}]]</h6>
                                              <div class="d-flex align-items-center">
                                                 <h6 class="price m-0 text-success">[[*{produit.prixUnitaire}]] FCFA</h6>
-                                       <a data-toggle="collapse" href="#collapseExample1" role="button" aria-expanded="false" aria-controls="collapseExample1" class="btn btn-success btn-sm ml-auto">+</a>
-                                       <div class="collapse qty_show" id="collapseExample1">
-                                       <div>
-                                       <span class="ml-auto" href="#">
-                                       <form id="form" class="cart-items-number d-flex" th:action="@{/addToCart}" method='POST' >
 
-                                         <input type="hidden" th:value="${produit.id}" name="id">
-                                         <input type="hidden" th:value="${produit.prixUnitaire}" name="prixUnitaire">
+                                                <a class="ml-auto" >
+                                                   <form id='myform' class="cart-items-number d-flex" method='POST'>
+                                                      <input type="hidden" th:value="${produit.id}" th:name="id" th:id="'id'+${produit.id}">
+                                                      <input type="hidden" th:value="${produit.prixUnitaire}" name="prixUnitaire" th:id="'prixUnitaire'+${produit.id}">
 
-                                         <input type='submit' value='-' name="soustraction" class='btn btn-success btn-sm'  />
-                                         <input type='number' name='quantity' min="1" value='1' max="5" class='qty form-control' />
-                                         <input type='submit' value='+'  class='btn btn-success btn-sm'   />
+                                                      <input type='button' value='-' class='qtyminus btn btn-success btn-sm' th:field="${produit.id}"/>
 
-                                       </form>
-                                       </span>
-                                       </div>
-                                       </div>
-                                       </div>
-                                       </div>
+                                                      <div th:id="'refresh'+${produit.id}">
+                                                          <input type='text'  th:id="'quantity'+${produit.id}" max="40" class='qty form-control' th:value="${ligne?.quantite}" th:each="ligne : ${panierSession.lignes}" th:if="${ligne.prod} == ${produit.id}"/>
+                                                      </div>
+                                                      <input type='button'  value='+' class='qtyplus btn btn-success btn-sm' th:field="${produit.id}" />
+                                                   </form>
+                                                </a>
+                                             </div>
+                                          </div>
                                        </a>
                                     </div>
                                  </div>
                               </div>
                            </div>
+                           <ul class="nav nav-pills">
+                              <li th:each="page,status :${pages}">
+                                 <a th:class="${status.index == currentPage} ? 'btn btn-success':'btn'" th:href="@{/home(page=${status.index},size=${size} )}" th:text="${status.index}"></a>
+                              </li>
+                           </ul>
                         </div>
                      </div>
                   </div>
@@ -89,19 +94,22 @@
          </div>
       </section>
 
+   <nav th:replace="/fragments :: navAfterSection"></nav>
       <!-- footer -->
    <footer th:replace="/fragments :: footer"></footer>
+   <!-- Bootstrap core JavaScript -->
    <div class="modal fade right-modal" id="login" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
          <div class="modal-content">
             <div class="modal-header p-0">
                <nav class="schedule w-100">
                   <div class="nav nav-tabs" id="nav-tab" role="tablist">
+
+                       <a class="nav-link col-5 py-4" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false">
+                        <!--<p class="mb-0 font-weight-bold">S'inscrire</p>-->
+                      </a>
                      <a class="nav-link active col-5 py-4" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
                         <p class="mb-0 font-weight-bold">S'identifier</p>
-                     </a>
-                     <a class="nav-link col-5 py-4" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false">
-                        <p class="mb-0 font-weight-bold">S'inscrire</p>
                      </a>
                      <a class="nav-link col-2 p-0 d-flex align-items-center justify-content-center" data-dismiss="modal" aria-label="Close">
                         <h1 class="m-0 h4 text-dark"><i class="icofont-close-line"></i></h1>
@@ -132,91 +140,90 @@
                               </div>
                               <button type="submit" class="btn btn-success btn-lg rounded btn-block">S'identifier</button>
                            </form>
-                           <p class="text-center mt-3 mb-0"><a data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true" class="text-dark">Vous n'avez pas de compte ? S'inscrire</a></p>
+                           <p class="text-center mt-3 mb-0"><a data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false" class="text-dark">Vous n'avez pas de compte ? Demandez à l'administrateur!</a></p>
                         </div>
                      </div>
                   </div>
+                  <!--
                   <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
                      <div class="osahan-signup bg-white p-4">
                         <div class="p-2">
-
-                           <h2 th:if="${message}" class="alert alert-info" th:text="${message}"></h2>
-
                            <p class="small mb-4">Créez un compte pour voir nos meilleurs choix pour vous!</p>
-                           <form  autocomplete="on" th:action="@{/createUser}"  th:object="${user}" method="POST">
+
+
+                           <form  autocomplete="on" action="#" method="POST" id="inscriptionUser">
                               <div class="form-group">
-                                 <label for="exampleInputName1">Prenom</label>
-                                 <input placeholder="Entrez votre prenom" name="prenom" type="text" class="form-control" id="exampleInputName1" aria-describedby="emailHelp" required>
+                                 <label >Prenom</label><del><label id="lblPrenom" style="color:red">*</label></del>
+                                 <input placeholder="Entrez votre prenom" id="prenom" name="prenom" type="text" class="form-control" aria-describedby="emailHelp" >
                               </div>
                               <div class="form-group">
-                                 <label for="exampleInputName1">Nom</label>
-                                 <input placeholder="Entrez votre prenom" name="nom" type="text" class="form-control" id="exampleInputName1" aria-describedby="emailHelp" required>
+                                 <label for="nom">Nom</label><del><label id="lblNom" style="color:red">*</label></del>
+                                 <input placeholder="Entrez votre prenom" name="nom" type="text" class="form-control" id="nom" aria-describedby="emailHelp" >
                               </div>
                               <div class="form-group">
-                                 <label for="matricule">Matricule</label>
-                                 <input placeholder="Entrez votre matricule" name="matricule" type="text" class="form-control" id="matricule" aria-describedby="emailHelp" required>
+                                 <label for="matricule">Matricule</label> <del><label id="lblMatricule" style="color:red">*</label></del>
+                                 <input placeholder="Entrez votre matricule" name="matricule" type="text" class="form-control" id="matricule" aria-describedby="emailHelp" >
                               </div>
                               <div class="form-group">
-                                 <label for="exampleInputNumber1">Numero de telephone</label>
-                                 <input placeholder="Entrez votre numero de telephone" name="telephone" type="number" class="form-control" id="exampleInputNumber1" aria-describedby="emailHelp" required>
+                                 <label for="telephone">Numero de telephone</label><del><label id="lblTelephone" style="color:red">*</label></del>
+                                 <input placeholder="Entrez votre numero de telephone" name="telephone" type="number" class="form-control" id="telephone" aria-describedby="emailHelp" >
                               </div>
                               <div class="form-group">
-                                 <label for="exampleInputEmail1">Email</label>
+                                 <label for="exampleInputEmail1">Email</label><del><label id="lblEmail" style="color:red">*</label></del>
                                  <input placeholder="Entrez votre adress email" name="email" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                               </div>
                               <div class="form-group">
-                                 <label for="exampleInputPassword1">Mot de passe</label>
+                                 <label for="exampleInputPassword1">Mot de passe</label><del> <label id="lblPasse" style="color:red">*</label></del>
                                  <input placeholder="Entrez votre mot de passe" name="password" type="password" class="form-control" id="exampleInputPassword1" required>
                               </div>
                               <div class="form-group">
-                                 <label for="exampleInputPassword2">Confirmez votre mot de passe</label>
+                                 <label for="exampleInputPassword2">Confirmez votre mot de passe</label><del> <label id="lblPasseRepeate" style="color:red">*</label></del>
                                  <input placeholder="Enter Confirmation Password" name="repeatPassword" type="password" class="form-control" id="exampleInputPassword2">
                               </div>
                               <div class="form-group">
-                                 <label for="exampleInputPassword5">Selectionnez votre ufr</label>
-                                 <select id="exampleInputPassword5" class="form-control" name="ufrs" >
-                                    <option selected>Choose ufr...</option>
-                                    <option th:each="ufr : ${ufrs}" th:text="${ufr.nom}">[[${ufr.nom}]]</option>
-                                 </select>
+                                 <label for="ufrs">Selectionnez votre ufr</label>
+                                 <select id="ufrs" class="form-control" name="ufrs" >
+                                    <option></option>
+                                   </select>
                               </div>
                               <div class="form-group">
                                  <label for="exampleInputPassword6">Selectionnez votre departement</label>
                                  <select id="exampleInputPassword6" class="form-control" name="departements" >
-                                    <option selected>Choose departement...</option>
-                                    <option th:each="departement : ${departements}" th:text="${departement.nom}">[[${departement.nom}]]</option>
+                                    <option></option>
                                  </select>
                               </div>
 
                               <div class="form-group">
-                                 <label for="exampleInputPassword7">Selectionnez vos roles</label>
+                                 <label for="exampleInputPassword7">Selectionnez vos roles</label><del> <label id="lblRole" style="color:red">*</label></del>
                                  <select id="exampleInputPassword7" class="form-control selectpicker" title="select rol .."  multiple data-actions-box="true" name="role">
-                                    <option th:each="role : ${roles}"  th:text="${role.nom}">[[${role.nom}]]</option>
+                                    <option></option>
                                  </select>
                               </div>
 
                               <button type="submit" class="btn btn-success rounded btn-lg btn-block">Créer un compte</button>
                            </form>
-                           <p class="text-center mt-3 mb-0"><a  data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true" class="text-dark">Vous avez déjà un compte! S'identifier</a></p>
+
+                           <p class="text-center mt-3 mb-0"><a data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true" class="text-dark">Vous avez déjà un compte! S'identifier</a></p>
                         </div>
                      </div>
                   </div>
+                  -->
                </div>
             </div>
             <div class="modal-footer p-0 border-0">
                <div class="col-6 m-0 p-0">
-                  <a href="#" class="btn border-top border-right btn-lg btn-block" data-dismiss="modal">Close</a>
+                  <a class="btn border-top border-right btn-lg btn-block" data-dismiss="modal">Fermer</a>
                </div>
                <div class="col-6 m-0 p-0">
-                  <a href="help_support.html" class="btn border-top btn-lg btn-block">Help</a>
+                  <!--<a class="btn border-top btn-lg btn-block">Help</a>-->
                </div>
             </div>
          </div>
       </div>
    </div>
 
-   <!-- Bootstrap core JavaScript -->
-   <!--<div th:replace="/fragments :: formulaireInscriptioConnexion" ></div>-->
    <div th:replace="/fragments :: script"></div>
 
-   </body>
-</html>
+
+    </body>
+ </html>

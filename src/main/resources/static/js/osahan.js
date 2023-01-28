@@ -175,32 +175,216 @@ jQuery(document).ready(function(){
       e.preventDefault();
       // Get the field name
       fieldName = $(this).attr('field');
-      // Get its current value
-      var currentVal = parseInt($('input[name='+fieldName+']').val());
-      // If is not undefined
-      if (!isNaN(currentVal)) {
-          // Increment
-          $('input[name='+fieldName+']').val(currentVal + 1);
-      } else {
-          // Otherwise put a 0 there
-          $('input[name='+fieldName+']').val(1);
-      }
+      prixUnitaire = $('#prixUnitaire'+fieldName).val()
+      csrfValue = $('input[name=_csrf]').val()
+
+      $.ajax({
+          type: 'POST',
+          url: '/addToCart',
+          data: {
+                prixUnitaire:prixUnitaire,
+                id: fieldName,
+                _csrf: csrfValue
+          },
+          success: function(response) {
+              $('#nbrProduit').text(parseInt($('#nbrProduit').text())+1)
+              // Get its current value
+              var currentVal = parseInt($('#quantity'+fieldName).val());
+              // If is not undefined
+              if (!isNaN(currentVal)) {
+                  // Increment
+                $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())+1)
+              } else {
+                  // Otherwise put a 0 there
+                  $('#quantity'+fieldName).val(1);
+              }
+               refresh();
+
+                //qtyplus
+                refreshD();
+              refreshDiv();
+              refreshDiv1();
+              refreshDiv2();
+              refreshpagespartie();
+          },
+          error: function(err){
+            alert('err')
+            console.log(err)
+          }
+      });
   });
+
   // This button will decrement the value till 0
   $(".qtyminus").click(function(e) {
       // Stop acting like a button
       e.preventDefault();
       // Get the field name
       fieldName = $(this).attr('field');
-      // Get its current value
-      var currentVal = parseInt($('input[name='+fieldName+']').val());
-      // If it isn't undefined or its greater than 0
-      if (!isNaN(currentVal) && currentVal > 1) {
-          // Decrement one
-          $('input[name='+fieldName+']').val(currentVal - 1);
-      } else {
-          // Otherwise put a 0 there
-          $('input[name='+fieldName+']').val(1);
-      }
+      prixUnitaire = $('#prixUnitaire'+fieldName).val()
+      csrfValue = $('input[name=_csrf]').val()
+      $.ajax({
+                type: 'POST',
+                url: '/deleteToCart',
+                data: {
+                     prixUnitaire:prixUnitaire,
+                     id: fieldName,
+                     _csrf: csrfValue
+                },
+               success: function(response) {
+                    var currentVal = parseInt($('#quantity'+fieldName).val());
+                    // If is not undefined
+                    if (!isNaN(currentVal) && currentVal > 0) {
+                        // Increment
+                        $('#nbrProduit').text(parseInt($('#nbrProduit').text())-1)
+                        $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())-1)
+
+                    }else {
+                       // Otherwise put a 0 there
+                       $('#quantity'+fieldName).val(1);
+                   }
+                    refresh();
+
+                    //qtyminus1
+                    refreshD();
+                     refreshDiv();
+                     refreshDiv1();
+                     refreshDiv2();
+                     refreshpagespartie();
+               },
+               error: function(err){
+                    console.log(err)
+               }
   });
 });
+function refresh() {
+    $('#refresh'+fieldName).load(location.href + " #refresh"+fieldName);
+}
+function refreshpagespartie() {
+    $('#refreshpagespartie').load(location.href + " #refreshpagespartie");
+}
+function refreshDiv() {
+    $('#refreshDiv'+fieldName).load(location.href + " #refreshDiv"+fieldName);
+}
+function refreshDiv1() {
+    $('#refreshDiv1'+fieldName).load(location.href + " #refreshDiv1"+fieldName);
+}
+function refreshDiv2() {
+    $('#refreshDiv2'+fieldName).load(location.href + " #refreshDiv2"+fieldName);
+}
+function refreshD() {
+    $('#refreshD'+fieldName).load(location.href + " #refreshD"+fieldName);
+}
+
+
+function refreshpage() {
+    $('#refreshpage'+fieldName).load(location.href + " #refreshpage"+fieldName);
+}
+function refreshpartie1() {
+    $('#refreshpartie1').load(location.href + " #refreshpartie1");
+}
+function refreshpartie3() {
+    $('#refreshpartie3').load(location.href + " #refreshpartie3");
+}
+
+});
+
+
+/*jQuery(document).ready(function(){
+  // This button will increment the value
+  $('').click(function(e){
+      // Stop acting like a button
+      e.preventDefault();
+      // Get the field name
+      fieldName = $(this).attr('field');
+      prixUnitaire = $('#prixUnitaire'+fieldName).val()
+      csrfValue = $('input[name=_csrf]').val()
+
+      $.ajax({
+          type: 'POST',
+          url: '/addToPanier',
+          data: {
+                prixUnitaire:prixUnitaire,
+                id: fieldName,
+                _csrf: csrfValue
+          },
+          success: function(response) {
+              $('#nbrProduit').text(parseInt($('#nbrProduit').text())+1)
+
+              // Get its current value
+              var currentVal = parseInt($('#quantity'+fieldName).val());
+              // If is not undefined
+              if (!isNaN(currentVal)) {
+                  // Increment
+                $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())+1)
+              } else {
+                  // Otherwise put a 0 there
+                  $('#quantity'+fieldName).val(1);
+              }
+               refreshD();
+               refreshDiv();
+               refreshDiv1();
+               refreshDiv2();
+               refreshpagespartie();
+               //refreshpage();
+               //refreshpartie1();
+               //refreshpartie3();
+
+
+          },
+          error: function(err){
+            alert('err')
+            console.log(err)
+          }
+      });
+
+
+  });
+
+
+
+
+  // This button will decrement the value till 0
+  $("").click(function(e) {
+      // Stop acting like a button
+      e.preventDefault();
+      // Get the field name
+      fieldName = $(this).attr('field');
+      prixUnitaire = $('#prixUnitaire'+fieldName).val()
+      csrfValue = $('input[name=_csrf]').val()
+      $.ajax({
+                type: 'POST',
+                url: '/deleteToCart',
+                data: {
+                     prixUnitaire:prixUnitaire,
+                     id: fieldName,
+                      _csrf: csrfValue
+                },
+                   success: function(response) {
+                        // Get its current value
+                      var currentVal = parseInt($('#quantity'+fieldName).val());
+
+                      // If is not undefined
+                      if (!isNaN(currentVal) && currentVal > 0) {
+                          // Increment
+                         $('#nbrProduit').text(parseInt($('#nbrProduit').text())-1)
+                        $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())-1)
+                      } else {
+                          // Otherwise put a 0 there
+                          $('#quantity'+fieldName).val(1);
+
+                      }
+                        refreshD();
+                         refreshDiv();
+                         refreshDiv1();
+                         refreshDiv2();
+                         refreshpagespartie();
+                  },
+                  error: function(err){
+                      console.log(err)
+                  }
+
+  });
+});
+
+});
+*/

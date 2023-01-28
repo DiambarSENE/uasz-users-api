@@ -3,13 +3,15 @@ package sn.uasz.api.users.webController;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import sn.uasz.api.users.client.ClientCategorie;
-import sn.uasz.api.users.client.ClientCommande;
 import sn.uasz.api.users.client.ClientPanier;
 import sn.uasz.api.users.client.ClientProduct;
 import sn.uasz.api.users.model.*;
@@ -17,9 +19,6 @@ import sn.uasz.api.users.service.DepartementService;
 import sn.uasz.api.users.service.RoleService;
 import sn.uasz.api.users.service.UfrService;
 import sn.uasz.api.users.service.UserService;
-import sn.uasz.spi.users.model.Departement;
-import sn.uasz.spi.users.model.Role;
-import sn.uasz.spi.users.model.Ufr;
 import sn.uasz.spi.users.model.User;
 
 import javax.servlet.http.HttpServletRequest;
@@ -29,8 +28,9 @@ import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+
+import static org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED_VALUE;
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 
 @Slf4j
 @Controller
@@ -54,116 +54,405 @@ public class WebProduct {
         model.addAttribute("produitId", ClientProduct.getProductbyid(id));
         return "/responsableMatiere/product-detail";
     }
-    @GetMapping({"/listproduit/{id}"})
-    public String listproduit(@PathVariable("id") int id,Model model, HttpServletRequest request) throws Exception {
+    @GetMapping("/listproduitByCategorie/{id}")
+    public String listproduit(@PathVariable("id") int id,Model model,
+          Pageable pageable,
+          HttpServletRequest request, Principal principal) throws Exception {
         String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
-        if (sessionToken == null) {
-            model.addAttribute("panierSession", new Panier());
-            List<Product> produits = ClientProduct.getAllProductsByIdCategorie(id);
-            model.addAttribute("produit", produits);
 
+        if (principal != null) {
+            String username = principal.getName();
+            UserDto userEmail = userService.findByEmail(username);
+            model.addAttribute("userLogin", userEmail.getPrenom());
+            for (RoleDto role : userService.findByEmail(principal.getName()).getRoles()) {
+
+                List<Product> pageProduit;
+                int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+                if (role.getNom().equals("chef de departement")) {
+                    pageProduit = ClientProduct.getAllProductsByIdCategorie(id);
+
+                    if (startOfPage > pageProduit.size()) {
+                        Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                        model.addAttribute("produits", pages);
+                        model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    }
+                    int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+
+                    Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage, endOfPage), pageable, pageProduit.size());
+
+                    model.addAttribute("produits", pages);
+                    model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    model.addAttribute("currentPage", pageable.getPageNumber());
+                    model.addAttribute("size", pageable.getPageSize());
+
+                    model.addAttribute("id", id);
+                    model.addAttribute("categorie",  ClientCategorie.geCategorie());
+                }else {
+                    pageProduit = ClientProduct.getAllProductsByIdCategorieAndArchive(id);
+
+                    if (startOfPage > pageProduit.size()) {
+                        Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                        model.addAttribute("produits", pages);
+                        model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    }
+                    int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+
+                    Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage, endOfPage), pageable, pageProduit.size());
+
+                    model.addAttribute("produits", pages);
+                    model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    model.addAttribute("currentPage", pageable.getPageNumber());
+                    model.addAttribute("size", pageable.getPageSize());
+
+                    model.addAttribute("id", id);
+                    model.addAttribute("categorie",  ClientCategorie.geCategorieArchive());
+                }
+                if (sessionToken == null) {
+                    model.addAttribute("panierSession", new Panier());
+                } else {
+                    model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+                }
+            }
+
+        } else if (sessionToken == null) {
+
+            List<Product> pageProduit =  ClientProduct.getAllProductsByIdCategorieAndArchive(id);
+
+            int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+            //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+            //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+            if (startOfPage > pageProduit.size()) {
+                Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                model.addAttribute("produits", pages);
+                model.addAttribute("pages", new int [pages.getTotalPages()]);
+            }
+
+            int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+            //log.info("startOfPage---------------"+startOfPage);
+            //log.info("endOfPage---------------"+endOfPage);
+            Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage,endOfPage), pageable, pageProduit.size());
+
+            model.addAttribute("produits", pages);
+            model.addAttribute("pages", new int [pages.getTotalPages()]);
+            model.addAttribute("currentPage", pageable.getPageNumber());
+            model.addAttribute("size", pageable.getPageSize());
+            model.addAttribute("id", id);
+            model.addAttribute("panierSession", new Panier());
             model.addAttribute("ufrs", ufrService.getAllUfr());
             model.addAttribute("departements", departementService.getAllDepartement());
             model.addAttribute("roles", roleService.getAllRole());
             model.addAttribute("user", new User());
+            model.addAttribute("categorie",  ClientCategorie.geCategorieArchive());
         }else {
             model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
 
-            model.addAttribute("produit", ClientProduct.getAllProductsByIdCategorie(id));
+            List<Product> pageProduit =  ClientProduct.getAllProductsByIdCategorieAndArchive(id);
 
+            int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+            //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+            //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+            if (startOfPage > pageProduit.size()) {
+                Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                model.addAttribute("produits", pages);
+                model.addAttribute("pages", new int [pages.getTotalPages()]);
+            }
+
+            int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+            //log.info("startOfPage---------------"+startOfPage);
+            //log.info("endOfPage---------------"+endOfPage);
+            Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage,endOfPage), pageable, pageProduit.size());
+            model.addAttribute("panierSession",ClientPanier.getCartBySession(sessionToken));
+            model.addAttribute("produits", pages);
+            model.addAttribute("pages", new int [pages.getTotalPages()]);
+            model.addAttribute("currentPage", pageable.getPageNumber());
+            model.addAttribute("size", pageable.getPageSize());
+            model.addAttribute("id", id);
+
+            model.addAttribute("categorie",  ClientCategorie.geCategorieArchive());
             model.addAttribute("ufrs", ufrService.getAllUfr());
             model.addAttribute("departements", departementService.getAllDepartement());
             model.addAttribute("roles", roleService.getAllRole());
             model.addAttribute("user", new User());
         }
-        return "/listproduit";
+        model.addAttribute("Token", sessionToken);
+        return "/listproduitByCategorie";
 
     }
-    @GetMapping({"/listproduit"})
-    public String listproduit(Model model, HttpServletRequest request) throws Exception {
+    @GetMapping("/listproduit")
+    public String listproduit(Model model,
+                 Pageable pageable, HttpServletRequest request, Principal principal) throws Exception {
         String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
-        if (sessionToken == null){
-            model.addAttribute("panierSession", new Panier());
 
-            model.addAttribute("produit", ClientProduct.getProducts());
+        if (principal != null) {
+            String username = principal.getName();
+            UserDto userEmail = userService.findByEmail(username);
+            model.addAttribute("userLogin", userEmail.getPrenom());
+
+            for (RoleDto role : userService.findByEmail(principal.getName()).getRoles()) {
+                if (role.getNom().equals("chef de departement")) {
+
+                    List<Product> pageProduit = ClientProduct.getAllProducts();
+
+                    int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+                    //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+                    //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+                    if (startOfPage > pageProduit.size()) {
+                        Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                        model.addAttribute("produits", pages);
+                        model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    }
+
+                    int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+                    //log.info("startOfPage---------------"+startOfPage);
+                    //log.info("endOfPage---------------"+endOfPage);
+                    Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage, endOfPage), pageable, pageProduit.size());
+
+                    model.addAttribute("produits", pages);
+                    model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    model.addAttribute("currentPage", pageable.getPageNumber());
+                    model.addAttribute("size", pageable.getPageSize());
+
+                    model.addAttribute("categories", ClientCategorie.geCategorie());
+                    if (sessionToken == null) {
+                        model.addAttribute("panierSession", new Panier());
+                    } else {
+                        model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+                    }
+                }else {
+                    List<Product> pageProduit = ClientProduct.getAllProductsArchive();
+
+                    int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+                    //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+                    //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+                    if (startOfPage > pageProduit.size()) {
+                        Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                        model.addAttribute("produits", pages);
+                        model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    }
+
+                    int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+                    //log.info("startOfPage---------------"+startOfPage);
+                    //log.info("endOfPage---------------"+endOfPage);
+                    Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage, endOfPage), pageable, pageProduit.size());
+
+                    model.addAttribute("produits", pages);
+                    model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    model.addAttribute("currentPage", pageable.getPageNumber());
+                    model.addAttribute("size", pageable.getPageSize());
+
+                    model.addAttribute("categories", ClientCategorie.geCategorieArchive());
+                    if (sessionToken == null) {
+                        model.addAttribute("panierSession", new Panier());
+                    } else {
+                        model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+                    }
+                }
+            }
+
+        } else if (sessionToken == null){
+            List<Product> pageProduit = ClientProduct.getAllProductsArchive();
+
+            int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+            //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+            //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+            if (startOfPage > pageProduit.size()) {
+                Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                model.addAttribute("produits", pages);
+                model.addAttribute("pages", new int [pages.getTotalPages()]);
+            }
+
+            int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+            //log.info("startOfPage---------------"+startOfPage);
+            //log.info("endOfPage---------------"+endOfPage);
+            Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage,endOfPage), pageable, pageProduit.size());
+
+            model.addAttribute("produits", pages);
+            model.addAttribute("pages", new int [pages.getTotalPages()]);
+            model.addAttribute("currentPage", pageable.getPageNumber());
+            model.addAttribute("size", pageable.getPageSize());
+            model.addAttribute("panierSession", new Panier());
+            model.addAttribute("panierSession", new Panier());
+            model.addAttribute("produit", pageProduit);
+            model.addAttribute("categories",  ClientCategorie.geCategorieArchive());
 
             model.addAttribute("ufrs", ufrService.getAllUfr());
             model.addAttribute("departements", departementService.getAllDepartement());
             model.addAttribute("roles", roleService.getAllRole());
             model.addAttribute("user", new User());
         }else {
+            List<Product> pageProduit = ClientProduct.getAllProductsArchive();
+
+            int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+            //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+            //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+            if (startOfPage > pageProduit.size()) {
+                Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                model.addAttribute("produits", pages);
+                model.addAttribute("pages", new int [pages.getTotalPages()]);
+            }
+
+            int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+            //log.info("startOfPage---------------"+startOfPage);
+            //log.info("endOfPage---------------"+endOfPage);
+            Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage,endOfPage), pageable, pageProduit.size());
+
+            model.addAttribute("produits", pages);
+            model.addAttribute("pages", new int [pages.getTotalPages()]);
+            model.addAttribute("currentPage", pageable.getPageNumber());
+            model.addAttribute("size", pageable.getPageSize());
             model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
 
-            model.addAttribute("produit", ClientProduct.getProducts());
 
             model.addAttribute("ufrs", ufrService.getAllUfr());
             model.addAttribute("departements", departementService.getAllDepartement());
             model.addAttribute("roles", roleService.getAllRole());
+            model.addAttribute("categories",  ClientCategorie.geCategorieArchive());
             model.addAttribute("user", new User());
         }
+
         return "/listproduit";
 
     }
 
     @GetMapping("/find-product/{id}")
-    public String findProductById(@PathVariable("id") int id,HttpServletRequest request, Model model) throws Exception {
+    public String findProductById(@PathVariable(name = "id") int id,HttpServletRequest request,
+              Pageable pageable, Model model, Principal principal) throws Exception {
         String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
-        if (sessionToken == null){
+
+        if (principal != null) {
+            String username = principal.getName();
+            UserDto userEmail = userService.findByEmail(username);
+            model.addAttribute("userLogin", userEmail.getPrenom());
+
+            for (RoleDto role : userService.findByEmail(principal.getName()).getRoles()) {
+                List<Product> pageProduit;
+                int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+                if (role.getNom().equals("chef de departement")) {
+
+                    pageProduit = ClientProduct.getAllProducts();
+
+                    //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+                    //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+                    if (startOfPage > pageProduit.size()) {
+                        Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                        model.addAttribute("produit", pages);
+                        model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    }
+
+                    int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+                    //log.info("startOfPage---------------"+startOfPage);
+                    //log.info("endOfPage---------------"+endOfPage);
+                    Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage, endOfPage), pageable, pageProduit.size());
+
+                    model.addAttribute("produit", pages);
+                    model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    model.addAttribute("currentPage", pageable.getPageNumber());
+                    model.addAttribute("size", pageable.getPageSize());
+                    model.addAttribute("idProduit", id);
+
+
+                    model.addAttribute("produitId", ClientProduct.getProductbyid(id));
+                }else {
+
+                    pageProduit = ClientProduct.getAllProductsArchive();
+
+                    //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+                    //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+                    if (startOfPage > pageProduit.size()) {
+                        Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                        model.addAttribute("produit", pages);
+                        model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    }
+
+                    int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+                    //log.info("startOfPage---------------"+startOfPage);
+                    //log.info("endOfPage---------------"+endOfPage);
+                    Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage, endOfPage), pageable, pageProduit.size());
+
+                    model.addAttribute("produit", pages);
+                    model.addAttribute("pages", new int[pages.getTotalPages()]);
+                    model.addAttribute("currentPage", pageable.getPageNumber());
+                    model.addAttribute("size", pageable.getPageSize());
+                    model.addAttribute("idProduit", id);
+
+
+                    model.addAttribute("produitId", ClientProduct.getProductbyidAndArchive(id));
+                }
+                if (sessionToken == null) {
+                    model.addAttribute("panierSession", new Panier());
+                } else {
+                    model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+                }
+            }
+
+        } else if (sessionToken == null){
+            List<Product> pageProduit = ClientProduct.getAllProductsArchive();
+
+            int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+            //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+            //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+            if (startOfPage > pageProduit.size()) {
+                Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                model.addAttribute("produit", pages);
+                model.addAttribute("pages", new int [pages.getTotalPages()]);
+            }
+
+            int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+            //log.info("startOfPage---------------"+startOfPage);
+            //log.info("endOfPage---------------"+endOfPage);
+            Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage,endOfPage), pageable, pageProduit.size());
+
+            model.addAttribute("produit", pages);
+            model.addAttribute("pages", new int [pages.getTotalPages()]);
+            model.addAttribute("currentPage", pageable.getPageNumber());
+            model.addAttribute("size", pageable.getPageSize());
+            model.addAttribute("idProduit", id);
+
             model.addAttribute("panierSession", new Panier());
-            model.addAttribute("produits", ClientProduct.getProducts());
-            model.addAttribute("produitId", ClientProduct.getProductbyid(id));
+           model.addAttribute("produits",pageProduit);
+            model.addAttribute("produitId", ClientProduct.getProductbyidAndArchive(id));
 
             model.addAttribute("ufrs", ufrService.getAllUfr());
             model.addAttribute("departements", departementService.getAllDepartement());
             model.addAttribute("roles", roleService.getAllRole());
             model.addAttribute("user", new User());
         }else {
-            model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+            List<Product> pageProduit = ClientProduct.getAllProductsArchive();
 
-            model.addAttribute("produits", ClientProduct.getProducts());
-            model.addAttribute("produitId", ClientProduct.getProductbyid(id));
+            int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
+            //log.info("----------pageable.getPageNumber()---------"+ pageable.getPageNumber());
+            //log.info("----------pageable.getPageSize()-----------"+pageable.getPageSize());
+            if (startOfPage > pageProduit.size()) {
+                Page<Product> pages = new PageImpl<>(new ArrayList<>(), pageable, 0);
+                model.addAttribute("produit", pages);
+                model.addAttribute("pages", new int [pages.getTotalPages()]);
+            }
+
+            int endOfPage = Math.min(startOfPage + pageable.getPageSize(), pageProduit.size());
+            //log.info("startOfPage---------------"+startOfPage);
+            //log.info("endOfPage---------------"+endOfPage);
+            Page<Product> pages = new PageImpl<>(pageProduit.subList(startOfPage,endOfPage), pageable, pageProduit.size());
+
+            model.addAttribute("produit", pages);
+            model.addAttribute("pages", new int [pages.getTotalPages()]);
+            model.addAttribute("currentPage", pageable.getPageNumber());
+            model.addAttribute("size", pageable.getPageSize());
+            model.addAttribute("idProduit", id);
+
+            model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+            model.addAttribute("produitId", ClientProduct.getProductbyidAndArchive(id));
 
             model.addAttribute("ufrs", ufrService.getAllUfr());
             model.addAttribute("departements", departementService.getAllDepartement());
             model.addAttribute("roles", roleService.getAllRole());
             model.addAttribute("user", new User());
         }
+        model.addAttribute("Token", sessionToken);
 
         return "/produit_details";
     }
-    @GetMapping("/findProduct/{nom}")
-    public String findProductByNom(@PathVariable("nom") String nom,HttpServletRequest request, Model model) throws Exception {
-        String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
-        if (sessionToken == null){
-            model.addAttribute("panierSession", new Panier());
-            model.addAttribute("produits", ClientProduct.getProducts());
-            model.addAttribute("produitId", ClientProduct.getProductbyNom(nom));
 
-            model.addAttribute("ufrs", ufrService.getAllUfr());
-            model.addAttribute("departements", departementService.getAllDepartement());
-            model.addAttribute("roles", roleService.getAllRole());
-            model.addAttribute("user", new User());
-        }else {
-            model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
 
-            model.addAttribute("produits", ClientProduct.getProducts());
-            model.addAttribute("produitId", ClientProduct.getProductbyNom(nom));
-
-            model.addAttribute("ufrs", ufrService.getAllUfr());
-            model.addAttribute("departements", departementService.getAllDepartement());
-            model.addAttribute("roles", roleService.getAllRole());
-            model.addAttribute("user", new User());
-          }
-
-        return "/produitNom_details";
-    }
-
-    @GetMapping("/responsableMatiere/add-new-product")
-    public String addNewProduct(Model model) throws Exception {
-        model.addAttribute("c", ClientCategorie.geCategorie());
-        model.addAttribute("p", new Product());
-        return "/responsableMatiere/add-new-product";
-    }
     @PostMapping("/addProduct")
     public String addNewProduct(@ModelAttribute Product produit, @RequestParam("imgFile") MultipartFile imgFile,Model model) throws Exception {
 
@@ -172,20 +461,18 @@ public class WebProduct {
             imageUUID = imgFile.getOriginalFilename();
             Path fileNameAndPath = Paths.get(uploadDir, imageUUID);
             Files.write(fileNameAndPath, imgFile.getBytes());
-            log.info("fileNameAndPath-------------------------------------------"+fileNameAndPath);
         }else {
             imageUUID = null;
-            log.info("imageUUID else -------------------------------------------"+imageUUID);
         }
 
         produit.setImages(imageUUID);
-        log.info(" product.setImages(imageUUID);-------------------------------------------"+produit);
+
         Categorie categorie = new Categorie();
         categorie.setNom(produit.getCategories());
         produit.setCategorie(categorie);
         ClientProduct.ajouterProduct(produit);
-        model.addAttribute("message", "produit ajouter avec succes");
-        return "/responsableMatiere/add-new-product";
+
+        return "redirect:/responsableMatiere/list-products";
 
     }
     @GetMapping("/deleteProd/{id}")
@@ -195,11 +482,9 @@ public class WebProduct {
     }
 
     @GetMapping("/responsableMatiere/update-product/{id}")
-    public String editProdu(@PathVariable Integer id,Model model) throws Exception {
-        model.addAttribute("produit",ClientProduct.getProductbyid(id));
-        model.addAttribute("produitNew", new Product());
-        model.addAttribute("categories", ClientCategorie.geCategorie());
-        return "/responsableMatiere/update-product";
+    @ResponseBody
+    public Product editProdu(@PathVariable Integer id,Model model, Principal principal) throws Exception {
+      return ClientProduct.getProductbyid(id);
     }
 
     @PostMapping("/editProduct")
@@ -209,37 +494,40 @@ public class WebProduct {
             imageUUID = imgFile.getOriginalFilename();
             Path fileNameAndPath = Paths.get(uploadDir, imageUUID);
             Files.write(fileNameAndPath, imgFile.getBytes());
-            log.info("fileNameAndPath-------------------------------------------"+fileNameAndPath);
         }else {
             imageUUID = null;
-            log.info("imageUUID else -------------------------------------------"+imageUUID);
         }
 
         produit.setImages(imageUUID);
-        Categorie categorie = new Categorie();
-        categorie.setNom(produit.getCategories());
-        produit.setCategorie(categorie);
-        ClientProduct.ajouterProduct(produit);
+        ClientProduct.modifierProduit(produit);
         return "redirect:/responsableMatiere/list-products";
     }
     @GetMapping("/responsableMatiere/list-products")
-    public String showList(Model model) throws Exception {
-        model.addAttribute("categories", ClientCategorie.geCategorie());
-        model.addAttribute("produits", ClientProduct.getProducts());
-        model.addAttribute("size", ClientProduct.getProducts().size());
+    public String showList(Model model, Integer catego, Principal principal) throws Exception {
+        if (principal == null){
+            return "/connecter";
+        }
+        String username = principal.getName();
+        UserDto userEmail = userService.findByEmail(username);
+        model.addAttribute("nomResponsableMatiere", userEmail.getPrenom());
 
-        model.addAttribute("ufrs", ufrService.getAllUfr());
-        model.addAttribute("departements", departementService.getAllDepartement());
-        model.addAttribute("roles", roleService.getAllRole());
-        model.addAttribute("user", new User());
+        model.addAttribute("produits", ClientProduct.getAllProducts());
+        model.addAttribute("categories", ClientCategorie.geCategorie());
+        if (catego != null){
+            model.addAttribute("categories", ClientCategorie.geCategorie());
+            model.addAttribute("produits", ClientProduct.getAllProductsByIdCategorie(catego));
+            model.addAttribute("size", ClientProduct.getAllProductsByIdCategorie(catego).size());
+        }
+        model.addAttribute("size", ClientProduct.getAllProducts().size());
+
         return "/responsableMatiere/list-products";
     }
-    @GetMapping("/responsableMatiere/add-new-image")
-    public String addImage(Model model) throws Exception {
-        model.addAttribute("carousel", new Carousel());
-        model.addAttribute("produits", ClientProduct.getProducts());
-        return "/responsableMatiere/add-new-image";
+    @GetMapping("/responsableMatiere/add-new-image/{id}")
+    @ResponseBody
+    public Product addImage(@PathVariable int id, Model model, Principal principal) throws Exception {
+        return ClientProduct.getProductbyid(id);
     }
+
     @PostMapping("/addImage")
     public String addImageToProduct(@RequestParam("product_id") Long product_id, @RequestParam("imgFile") MultipartFile imgFile) throws Exception {
         String imageUUID;
@@ -247,25 +535,15 @@ public class WebProduct {
             imageUUID = imgFile.getOriginalFilename();
             Path fileNameAndPath = Paths.get(uploadDir, imageUUID);
             Files.write(fileNameAndPath, imgFile.getBytes());
-            log.info("carousel-------------------------------------------"+fileNameAndPath);
         }else {
             imageUUID = null;
-            log.info("carousel else -------------------------------------------"+imageUUID);
         }
-        log.info("imageUUID -------------------------------------------"+imageUUID);
-        log.info("product_id -------------------------------------------"+product_id);
         Carousel carousel = new Carousel();
         carousel.setImage(imageUUID);
         carousel.setProduitId(product_id);
         ClientProduct.addImageToProduct(carousel);
-        return "redirect:/responsableMatiere/add-new-image";
+        return "redirect:/responsableMatiere/list-products";
     }
-    @GetMapping("/responsableMatiere/add-new-category")
-    public String addNewCategory(Model model) throws Exception {
-        model.addAttribute("category", new Categorie());
-        return "/responsableMatiere/add-new-category";
-    }
-
     @PostMapping("/addCategory")
     public String addNewCategorie(@ModelAttribute Categorie categorie, @RequestParam("imgFile") MultipartFile imgFile) throws Exception {
 
@@ -274,16 +552,14 @@ public class WebProduct {
             imageUUID = imgFile.getOriginalFilename();
             Path fileNameAndPath = Paths.get(uploadDirCategory, imageUUID);
             Files.write(fileNameAndPath, imgFile.getBytes());
-            log.info("fileNameAndPath-------------------------------------------"+fileNameAndPath);
         }else {
             imageUUID = null;
-            log.info("imageUUID else -------------------------------------------"+imageUUID);
         }
 
         categorie.setImages(imageUUID);
 
         ClientCategorie.ajouterCategorie(categorie);
-        return "redirect:/responsableMatiere/add-new-category";
+        return "redirect:/responsableMatiere/list-category";
 
     }
     @GetMapping("/deleteCat/{id}")
@@ -293,19 +569,35 @@ public class WebProduct {
     }
 
     @PostMapping("/editCategory")
-    public String category(@ModelAttribute Categorie categories) throws Exception {
-        ClientCategorie.ajouterCategorie(categories);
+    public String category(@ModelAttribute Categorie categories, @RequestParam("imgFile") MultipartFile imgFile) throws Exception {
+        String imageUUID;
+        if (!imgFile.isEmpty()){
+            imageUUID = imgFile.getOriginalFilename();
+            Path fileNameAndPath = Paths.get(uploadDirCategory, imageUUID);
+            Files.write(fileNameAndPath, imgFile.getBytes());
+        }else {
+            imageUUID = null;
+        }
+
+        categories.setImages(imageUUID);
+
+        ClientCategorie.updateCategorie(categories);
         return "redirect:/responsableMatiere/list-category";
     }
     @GetMapping("/responsableMatiere/update-category/{id}")
-    public String updateCat(@PathVariable int id,Model model) throws Exception {
-        model.addAttribute("categories", ClientCategorie.geCategorie());
-        model.addAttribute("categorieId",ClientCategorie.getCategorieById(id));
-        model.addAttribute("categorie" , new Categorie());
-        return "/responsableMatiere/update-category";
+    @ResponseBody
+    public Categorie updateCat(@PathVariable int id,Model model, Principal principal) throws Exception {
+          return ClientCategorie.getCategorieById(id);
     }
     @GetMapping("/responsableMatiere/list-category")
-    public String showListproductsCategories(Model model) throws Exception {
+    public String showListproductsCategories(Model model, Principal principal) throws Exception {
+        if (principal == null){
+            return "/connecter";
+        }
+        String username = principal.getName();
+        UserDto userEmail = userService.findByEmail(username);
+        model.addAttribute("nomResponsableMatiere", userEmail.getPrenom());
+
         model.addAttribute("categories", ClientCategorie.geCategorie());
         model.addAttribute("size",ClientCategorie.geCategorie().size());
         return "/responsableMatiere/list-category";

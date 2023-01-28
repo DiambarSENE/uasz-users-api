@@ -20,9 +20,9 @@ public interface UserService {
     void createUsersWithArrayInput(List<User> users);
     String loginUser(String email, String pass);
     void logoutUser();
-    //UserDto findById(Integer userId);
+
     UserDto findByEmail(String email);
-    //String email(String email);
+    boolean isUniqueEmail(String email);
     UserDto findByMatricule(String matricule);
     UserDto findByTelephone(Integer telephone);
 

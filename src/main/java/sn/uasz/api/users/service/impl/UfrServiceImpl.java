@@ -5,15 +5,14 @@ import org.springframework.stereotype.Service;
 import sn.uasz.api.users.exception.UserNotExistsException;
 import sn.uasz.api.users.mapper.UfrMapper;
 import sn.uasz.api.users.model.UfrDto;
-import sn.uasz.api.users.model.UserDto;
 import sn.uasz.api.users.repository.UfrRepository;
 import sn.uasz.api.users.service.UfrService;
 import sn.uasz.spi.users.model.Ufr;
-import sn.uasz.spi.users.model.User;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+
 
 @Service
 public class UfrServiceImpl implements UfrService {
@@ -25,12 +24,16 @@ public class UfrServiceImpl implements UfrService {
     public void createUfr(Ufr ufr) {
         System.out.println("input ufr: " + ufr.toString());
         UfrDto ufrDto = ufrMapper.mapToUfrDto(ufr);
-        ufrDto.setDateCreation(String.valueOf(new Date()));
+
+        ufrDto.setDateCreation( asString(new Date()));
 
         ufrRepository.save(ufrDto);
 
     }
-
+     private String asString(Date date) {
+        return date != null ? new SimpleDateFormat( "yyyy-MM-dd" )
+                .format( date ) : null;
+    }
     @Override
     public void deleteUfr(Integer integer) {
         ufrRepository.deleteById(integer);
@@ -38,14 +41,16 @@ public class UfrServiceImpl implements UfrService {
     @Override
     public List<Ufr> getAllUfr() {
         List<UfrDto> listUfr  = (List<UfrDto>) ufrRepository.findAll();
-        if(listUfr.isEmpty())
-            throw new UserNotExistsException("Aucun ufr n'est disponible");
+        //if(listUfr.isEmpty())
+            //throw new UserNotExistsException("Aucun ufr n'est disponible");
         return ufrMapper.mapToUfrList(listUfr);
     }
 
     @Override
     public void updateUfr(Ufr ufr) {
         UfrDto ufrDto = ufrMapper.mapToUfrDto(ufr);
+        ufrDto.setNom(ufr.getNom());
+        ufrDto.setDateCreation(asString(new Date()));
         ufrRepository.save(ufrDto);
     }
     @Override

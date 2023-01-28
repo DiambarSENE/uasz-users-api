@@ -12,4 +12,8 @@ public class Commande {
     public Panier panier = null;
     public Status status = null;
     public String statusNom;
+    public String departement;
+    public Integer ufrId;
+    public String specifique;
+
 }

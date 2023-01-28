@@ -5,28 +5,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import sn.uasz.api.users.client.*;
 import sn.uasz.api.users.model.*;
-import sn.uasz.api.users.service.DepartementService;
-import sn.uasz.api.users.service.RoleService;
-import sn.uasz.api.users.service.UfrService;
-import sn.uasz.api.users.service.UserService;
-import sn.uasz.spi.users.model.Departement;
-import sn.uasz.spi.users.model.Role;
-import sn.uasz.spi.users.model.Ufr;
+import sn.uasz.api.users.service.*;
 import sn.uasz.spi.users.model.User;
 
 import javax.servlet.http.HttpServletRequest;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -41,92 +29,148 @@ public class WebPanier {
     private DepartementService departementService;
     @Autowired
     private RoleService roleService;
+    @Autowired
+    private BudgetService budgetService;
 
-    //==================================== AND ADMIN  AND ADMIN AND ADMIN ADMIN ADMIN ADMIN ADMIN =====================
 
+    @PostMapping("/deleteToCart")
+    public String deleteToPanier(@RequestParam(name = "quantity", defaultValue = "1") int quantity, HttpServletRequest request, Model model,
+                                 @RequestParam("id") int idProduit, double prixUnitaire) throws Exception {
+        String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
+        model.addAttribute("panierSession",ClientPanier.getCartBySession(sessionToken));
+
+        int q = quantity;
+
+            for (Ligne ligne :  ClientPanier.getCartBySession(sessionToken).getLignes()){
+                if (ligne.getProd() == idProduit && ligne.getQuantite() >= 1 ){
+                    q = 1;
+                   ClientPanier.addToExistingCartProductId(q*(-1), sessionToken, idProduit,prixUnitaire);
+                   if (ligne.getQuantite() == 1){
+                       ClientPanier.supprimerLigne(ligne.id, sessionToken);
+                   }
+                   Panier panier =  ClientPanier.getCartBySession(sessionToken);
+                    if (panier.getTotal()==0){
+                        request.getSession(false).removeAttribute("sessiontToken");
+                        ClientPanier.supprimerPanier(sessionToken);
+                    }
+
+                }
+                else {
+                    return "redirect:/home";
+                }
+            }
+
+        return "redirect:/home";
+
+    }
+    @CrossOrigin(origins = "*")
     @PostMapping("/addToCart")
-    public String addToCart(@RequestParam("quantity") int quantity, HttpServletRequest request, Model model,
-                            @RequestParam("id") int idProduit, double prixUnitaire,String soustraction) throws Exception {
-    String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
+    public String addToCart(@RequestParam(name = "quantity", defaultValue = "1") int quantity, HttpServletRequest request, Model model,
+                            @RequestParam("id") int idProduit, double prixUnitaire) throws Exception {
+        String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
 
+        int q = quantity;
+       if (sessionToken == null) {
+            sessionToken = UUID.randomUUID().toString();
+            request.getSession().setAttribute("sessiontToken", sessionToken);
+            ClientPanier.ajouterProduitDansLePanier(quantity, sessionToken, idProduit,prixUnitaire);
+        }else {
+                Panier panier =  ClientPanier.getCartBySession(sessionToken);
+                if (panier.getTotal() != 0.0){
+                   for (Ligne ligne :  ClientPanier.getCartBySession(sessionToken).getLignes()){
+                       if (ligne.getProd() == idProduit && ((ligne.getQuantite() + quantity) < 41) ){
+                           ClientPanier.addToExistingCartProductId(quantity, sessionToken, idProduit,prixUnitaire);
+                           break;
+                       }else if (ligne.getProd() != idProduit && ((ligne.getQuantite() + quantity) < 41) ){
+                           ClientPanier.addToExistingCartProductId(quantity, sessionToken, idProduit,prixUnitaire);
+                           break;
+                       }
+                   }
+                }else {
+                    ClientPanier.addToExistingCartProductId(quantity, sessionToken, idProduit,prixUnitaire);
+                }
+
+           }
+        return "redirect:/home";
+
+    }
+    @PostMapping("/addToPanier")
+    public String addToPanier(@RequestParam(name = "quantity", defaultValue = "1") int quantity, HttpServletRequest request, Model model,
+                            @RequestParam("id") int idProduit, double prixUnitaire ) throws Exception {
+        String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
+        int q = quantity;
         if (sessionToken == null ) {
             sessionToken = UUID.randomUUID().toString();
             request.getSession().setAttribute("sessiontToken", sessionToken);
             ClientPanier.ajouterProduitDansLePanier(quantity, sessionToken, idProduit,prixUnitaire);
         } else {
             for (Ligne ligne :  ClientPanier.getCartBySession(sessionToken).getLignes()){
-                if (ligne.getProd() == idProduit && ((ligne.getQuantite() + quantity) < 6) && soustraction == null){
+                if (ligne.getProd() == idProduit && ((ligne.getQuantite() + quantity) < 41) ){
                     ClientPanier.addToExistingCartProductId(quantity, sessionToken, idProduit,prixUnitaire);
                     break;
-                }else if (ligne.getProd() != idProduit && ((ligne.getQuantite() + quantity) < 6) && soustraction == null){
+                }else if (ligne.getProd() != idProduit && ((ligne.getQuantite() + quantity) < 41) ){
                     ClientPanier.addToExistingCartProductId(quantity, sessionToken, idProduit,prixUnitaire);
                     break;
                 }
             }
         }
-        if (soustraction != null) {
-            for (Ligne ligne :  ClientPanier.getCartBySession(sessionToken).getLignes()){
-                if (ligne.getProd() == idProduit && ligne.getQuantite() >= 1 && ligne.getQuantite() >= quantity){
-                    //if(ligne.getQuantite() >= 1 && ligne.getQuantite() >= quantity){
-                        ClientPanier.addToExistingCartProductId(quantity*(-1), sessionToken, idProduit,prixUnitaire);
-                }
-                else if (ligne.getProd() == idProduit && ligne.getQuantite() < quantity && ligne.getQuantite() >= 1) {
-                        ClientPanier.addToExistingCartProductId(ligne.getQuantite()*(-1), sessionToken, idProduit,prixUnitaire);
-                }else {
-                        return "redirect:" + request.getHeader("Referer");
-                    }
-                }
-            }
         return "redirect:" + request.getHeader("Referer");
-        //return "redirect:/home";
 
     }
     @GetMapping("/cart")
-    public String cart(Model model, HttpServletRequest request) throws Exception {
+    public String cart(Model model, HttpServletRequest request, Principal principal) throws Exception {
         String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
-        if (sessionToken == null) {
+        if (principal != null) {
+            String username = principal.getName();
+            UserDto userEmail = userService.findByEmail(username);
+            model.addAttribute("userLogin", userEmail.getPrenom());
+            model.addAttribute("produits", ClientProduct.getAllProducts());
+            model.addAttribute("categorie", ClientCategorie.geCategorie());
+            model.addAttribute("listRole", userEmail.getRoles());
+
+            if (sessionToken == null){
+                model.addAttribute("panierSession", new Panier());
+            }
+            else {
+                List<Product> produits = new ArrayList<>();
+                Product product;
+                for (Ligne ligne : ClientPanier.getCartBySession(sessionToken).getLignes()) {
+                    product = ClientProduct.getProductbyid(ligne.getProd());
+                    produits.add(product);
+                }
+                Panier panier = ClientPanier.getCartBySession(sessionToken);
+                model.addAttribute("produit", produits);
+                model.addAttribute("panierSession", panier);
+                model.addAttribute("budgetAllouer", budgetService.getBudgetByNomDepartement(userEmail.getDepartement().getNom()));
+
+                double somme = 0.0;
+                List<Commande> commande = ClientCommande.getCommandeByUser(userEmail.getEmail());
+                for (Commande commande1 : commande){
+                    somme += commande1.getPanier().getTotal();
+                }
+                somme += panier.getTotal();
+                model.addAttribute("sommes",somme);
+
+            }
+          //} else {
+          //  return "/error/403";
+        //}
+    //}
+        }else if(sessionToken == null) {
             model.addAttribute("panierSession", new Panier());
-            model.addAttribute("produits", ClientProduct.getProducts());
+            model.addAttribute("produits", ClientProduct.getAllProducts());
             model.addAttribute("categorie",  ClientCategorie.geCategorie());
 
-            List<Ufr> ufrs = ufrService.getAllUfr();
-            List<Departement> departements = departementService.getAllDepartement();
-            List<Role> roles = roleService.getAllRole();
-
-            model.addAttribute("ufrs", ufrs);
-            model.addAttribute("departements", departements);
-            model.addAttribute("roles", roles);
+            model.addAttribute("ufrs", ufrService.getAllUfr());
+            model.addAttribute("departements", departementService.getAllDepartement());
+            model.addAttribute("roles", roleService.getAllRole());
             model.addAttribute("user", new User());
 
-        }
-        return "/cart";
-    }
-    @GetMapping("/panier")
-    public String showCartView(HttpServletRequest request, Model model, Principal principal) throws Exception {
-        String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
-        if (sessionToken == null){
-            model.addAttribute("panierSession", new Panier());
-
-            List<Ufr> ufrs = ufrService.getAllUfr();
-            List<Departement> departements = departementService.getAllDepartement();
-            List<Role> roles = roleService.getAllRole();
-
-            model.addAttribute("ufrs", ufrs);
-            model.addAttribute("departements", departements);
-            model.addAttribute("roles", roles);
+        }else {
+            model.addAttribute("ufrs", ufrService.getAllUfr());
+            model.addAttribute("departements", departementService.getAllDepartement());
+            model.addAttribute("roles", roleService.getAllRole());
             model.addAttribute("user", new User());
-        }
-        else {
-
-            List<Ufr> ufrs = ufrService.getAllUfr();
-            List<Departement> departements = departementService.getAllDepartement();
-            List<Role> roles = roleService.getAllRole();
-
-            model.addAttribute("ufrs", ufrs);
-            model.addAttribute("departements", departements);
-            model.addAttribute("roles", roles);
-            model.addAttribute("user", new User());
-
 
             List<Product> produits = new ArrayList<>();
             Product product;
@@ -136,26 +180,87 @@ public class WebPanier {
             }
             model.addAttribute("produit", produits);
             model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
-            //model.addAttribute("panierSessionLigne" + ClientPanier.getCartBySession(sessionToken).lignes);
+
+        }
+        return "/cart";
+    }
+    /*@GetMapping("/panier")
+    public String showCartView(HttpServletRequest request, Model model, Principal principal) throws Exception {
+        String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
+        if (principal != null) {
+            //for (RoleDto role : userService.findByEmail(principal.getName()).getRoles()) {
+               // if (role.getNom().equals("enseignant") || role.getNom().equals("secretaire") || role.getNom().equals("chef de departement")) {
+                    String username = principal.getName();
+                    UserDto userEmail = userService.findByEmail(username);
+                    model.addAttribute("userLogin", userEmail.getPrenom());
+
+                    if (sessionToken == null){
+                        model.addAttribute("panierSession", new Panier());
+                    }
+                    // if (ClientPanier.getCartBySession(sessionToken) != null && ClientPanier.getCartBySession(sessionToken).getIdUser() == 0){
+                      //  model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+                    //}
+                    else {
+                        List<Product> produits = new ArrayList<>();
+                        Product product;
+                        for (Ligne ligne : ClientPanier.getCartBySession(sessionToken).getLignes()) {
+                            product = ClientProduct.getProductbyid(ligne.getProd());
+                            produits.add(product);
+                        }
+                        model.addAttribute("produit", produits);
+                        model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
+                        model.addAttribute("budgetAllouer", budgetService.getBudgetByNomDepartement(userEmail.getDepartement().getNom()));
+                    }
+                //} else {
+                  //  return "/error/403";
+               // }
+           // }
+        } else if (sessionToken == null){
+            model.addAttribute("panierSession", new Panier());
+            model.addAttribute("ufrs", ufrService.getAllUfr());
+            model.addAttribute("departements", departementService.getAllDepartement());
+            model.addAttribute("roles", roleService.getAllRole());
+            model.addAttribute("user", new User());
+
+        } else {
+            model.addAttribute("ufrs", ufrService.getAllUfr());
+            model.addAttribute("departements", departementService.getAllDepartement());
+            model.addAttribute("roles", roleService.getAllRole());
+            model.addAttribute("user", new User());
+
+            List<Product> produits = new ArrayList<>();
+            Product product;
+            for (Ligne ligne : ClientPanier.getCartBySession(sessionToken).getLignes()) {
+                product = ClientProduct.getProductbyid(ligne.getProd());
+                produits.add(product);
+            }
+            model.addAttribute("produit", produits);
+            model.addAttribute("panierSession", ClientPanier.getCartBySession(sessionToken));
 
         }
 
         return "/cart";
     }
-
+*/
     @GetMapping("/supprimerLigne/{id}")
     public String supprimerLigneId(@PathVariable("id") int id, HttpServletRequest request) throws Exception {
         String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
         ClientPanier.supprimerLigne(id, sessionToken);
-        return "redirect:/panier";
+
+        if (ClientPanier.getCartBySession(sessionToken).getTotal()==0){
+            request.getSession(false).removeAttribute("sessiontToken");
+            ClientPanier.supprimerPanier(sessionToken);
+        }
+        return "redirect:/cart";
     }
     @GetMapping("/supprimerPanier")
     public String supprimerPanierId(HttpServletRequest request,Model model) throws Exception {
         String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
         request.getSession(false).removeAttribute("sessiontToken");
         ClientPanier.supprimerPanier(sessionToken);
-        return "redirect:/panier";
+        return "redirect:/cart";
     }
+
 
 
 
