@@ -34,16 +34,9 @@
           <div class="card">
             <div class="card-body">
               <div class="d-flex align-items-center">
-                <!--<a class="mb-0 btn btn-light" type="button" th:href="@{/admin/add-new-ufr}">
-                  ajouter un nouveau ufr
-                </a>-->
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModalUfr" >ajouter un nouveau ufr</button>
+                <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addModalUfr" >ajouter un nouveau ufr</button>
 
                 <h5 th:if="${message}" class="text-center alert-success">[[${message}]]</h5>
-                <!-- <form class="ms-auto position-relative">
-                  <div class="position-absolute top-50 translate-middle-y search-icon px-3"><i class="bi bi-search"></i></div>
-                  <input class="form-control ps-5" type="text" placeholder="search">
-                </form>-->
               </div>
               <div class="card-body">
                 <div class="row">
@@ -70,8 +63,8 @@
                               <td>[[*{ufr?.dateCreation}]]</td>
                               <td>
                                 <div class="d-flex align-items-center gap-3 fs-6">
-                                  <a th:href="@{/admin/find-ufr/{id}(id = ${ufr.id})}" data-bs-target="#findModal" class="text-primary findButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                                  <a th:href="@{/admin/update-ufr/{id}(id=${ufr.id})}" data-bs-target="#updateModal" class="text-warning updateButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                  <a th:href="@{/admin/find-ufr/{id}(id = ${ufr.id})}" data-bs-target="#findModal" class="text-primary findButon" data-bs-toggle="modal" data-bs-placement="bottom" title="View detail" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
+                                  <a th:href="@{/admin/update-ufr/{id}(id=${ufr.id})}" data-bs-target="#updateModal" class="text-warning updateButon" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit info" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
                                   <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/admin/deleteUfr/{id}(id=${ufr.id})}" title="Delete"><i class="bi bi-trash-fill"></i></a>
                                   </div>
                               </td>
@@ -100,7 +93,7 @@
         <!--End Back To Top Button-->
 
         <!--start switcher-->
-        <div th:replace="/admin/fragments :: switcherBody"></div>
+        <!--<div th:replace="/admin/fragments :: switcherBody"></div>-->
         <!--end switcher-->
 
 </div>

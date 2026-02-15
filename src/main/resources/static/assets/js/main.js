@@ -28,6 +28,7 @@ $(document).ready(function(){
                 $('#nombreDePersonneFind').text(budget.nombreDePersonne);
                 $('#sommePourChaquePersonneFind').text(budget.sommePourChaquePersonne);
                 $('#dateCreationFind').text(budget.dateCreation);
+                $('#activeFind').text(budget.active);
                 $('#userIdFind').text(budget.userId);
             })
              $('#findModalBudget').modal();
@@ -99,7 +100,7 @@ $(document).ready(function(){
         $.get(href, function(commande, status){
             $('#idEdit').val(commande.id);
             $('#nomDepartement').val(commande.departement);
-            $('#nomDateCreation').val(commande.dateCreation.substr(0,10));
+            $('#nomDateCreation').val(commande.dateCreation);
             $('#nomEmail').val(commande.userEmail);
             $('#nomPanier').val(commande.panier.id);
             $('#nomStatus').val(commande.status.nom);

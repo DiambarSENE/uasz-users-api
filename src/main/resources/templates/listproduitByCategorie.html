@@ -17,8 +17,8 @@
    <nav aria-label="breadcrumb" class="breadcrumb mb-0">
       <div class="container">
          <ol class="d-flex align-items-center mb-0 p-0">
-            <li class="breadcrumb-item"><a th:href="@{/home}" class="text-success">Home</a></li>
-            <li class="breadcrumb-item active" aria-current="page"><span id="valAttr"></span></li>
+            <li class="breadcrumb-item"><a  class="text-success">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">categorie</li>
          </ol>
       </div>
    </nav>
@@ -37,7 +37,7 @@
                         <div class="categories-slider" >
                            <div class="col-c" th:each="categories : ${categorie}">
                               <div class="bg-white shadow-sm rounded text-center my-2 px-2 py-3 c-it">
-                                 <a th:href="@{/listproduitByCategorie/{id}(id = ${categories.id})}" th:field="${categories.nom}" class="cat">
+                                 <a th:href="@{/listproduitByCategorie/{id}(id = ${categories.id})}" >
                                     <img th:src="@{'./assets/images/categorie/' + ${categories.images}}"  class="img-fluid px-2 mx-auto">
                                     <img th:src="@{./assets/images/starter1.jpg}" alt="" th:if="${categories.images} == null">
                                     <p class="m-0 pt-2 text-muted text-center">[[*{categories.nom}]]</p>
@@ -49,8 +49,8 @@
                      <div class="d-flex align-items-center mb-3">
                         <h4>Choisissez aujourd'hui</h4>
                         <div class="m-0 text-center ml-auto">
-                           <a href="#" data-toggle="modal" data-target="#exampleModal" class="btn text-muted bg-white mr-2"><i class="icofont-filter mr-1"></i> Filter</a>
-                           <!--<a href="#" data-toggle="modal" data-target="#exampleModal" class="btn text-muted bg-white"><i class="icofont-signal mr-1"></i> Sort</a>-->
+                           <!--<a href="#" data-toggle="modal" data-target="#exampleModal" class="btn text-muted bg-white mr-2"><i class="icofont-filter mr-1"></i> Filter</a>
+                           <a href="#" data-toggle="modal" data-target="#exampleModal" class="btn text-muted bg-white"><i class="icofont-signal mr-1"></i> Sort</a>-->
                         </div>
                      </div>
                      <div class="row">
@@ -97,41 +97,7 @@
          </div>
       </section>
       <nav th:replace="/fragments :: navAfterSection"></nav>
-      <div class="modal fade right-modal" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" >
-               <div class="modal-header">
-                  <h5 class="modal-title" id="exampleModalLabel">Filter</h5>
-                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <span aria-hidden="true">&times;</span>
-                  </button>
-               </div>
-               <div class="modal-body p-0">
-                  <div class="osahan-filter">
-                     <div class="filter" >
-                        <!-- SORT BY -->
-                        <div class="p-3 bg-light border-bottom">
-                           <h6 class="m-0">SORT BY</h6>
-                        </div>
-                        <div class="custom-control border-bottom px-0  custom-radio" th:each="categories : ${categories}">
-                           <input type="radio" id="customRadio1" name="location" class="custom-control-input" checked>
-                           <label class="custom-control-label py-3 w-100 px-3" for="customRadio1">[[*{categories.nom}]]</label>
-                        </div>
 
-                     </div>
-                  </div>
-               </div>
-               <div class="modal-footer p-0 border-0">
-                  <div class="col-6 m-0 p-0">                 
-                     <button type="button" class="btn border-top btn-lg btn-block" data-dismiss="modal">Close</button>
-                  </div>
-                  <div class="col-6 m-0 p-0">     
-                     <button type="button" class="btn btn-success btn-lg btn-block">Apply</button>
-                  </div>
-               </div>
-            </div>
-         </div>
-      </div>
       <!-- footer -->
 
       <!-- footer -->
@@ -140,18 +106,5 @@
       <div th:replace="/fragments :: formulaireInscriptioConnexion" ></div>
       <div th:replace="/fragments :: script"></div>
 
-<!--<script>
-$(document).ready(function(){
- $('.cat').on('click', function(event){
-    //Retourne la valeur du premier id d'un paragraphe trouvé
-    var pid = $("a").attr("field");
-    alert(pid);
-    console.log(pid);
-    //Affiche la valeur de l'id récupéré dans notre span id="valAttr"
-    document.getElementById("valAttr").textContent =  pid;
-    });
-
-});
-</script>-->
    </body>
 </html>

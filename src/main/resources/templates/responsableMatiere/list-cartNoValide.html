@@ -58,10 +58,8 @@
                                      <td>[[*{panier?.total}]]</td>
                                    <td>
                                     <div class="d-flex align-items-center gap-3 fs-6">
-                                        <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/responsableMatiere/{sessionToken}(sessionToken=${panier.sessionToken})}" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                                        <!--
-                                        <a th:href="@{/responsableMatiere/{sessionToken}(sessionToken=${panier.sessionToken})}" class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                                    -->
+                                        <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/responsableMatiere/{sessionToken}(sessionToken=${panier.sessionToken})}" title="Delete" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+
                                     </div>
                                    </td>
                                  </tr>
@@ -88,7 +86,7 @@
         <!--End Back To Top Button-->
 
         <!--start switcher-->
-        <div th:replace="/responsableMatiere/fragments :: switcherBody"></div>
+        <!--<div th:replace="/responsableMatiere/fragments :: switcherBody"></div>-->
         <!--end switcher-->
 
 </div>

@@ -33,4 +33,6 @@ public class BudgetDto implements Serializable {
     public Integer userId;
     @Column(name = "nomDepartement")
     public String nomDepartement;
+    @Column(name = "active")
+    public Boolean active;
 }

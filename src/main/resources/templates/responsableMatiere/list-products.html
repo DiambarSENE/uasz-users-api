@@ -35,7 +35,7 @@
             <div class="row align-items-center m-0">
                 <div class="col-12 col-lg-4 col-md-6 me-auto">
                     <div class="card-header py-3">
-                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModalProd" >ajouter un nouveau produit</button>
+                        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addModalProd" >ajouter un nouveau produit</button>
                     </div>
                 </div>
                 <div class="col-12 col-lg-3 col-6 col-md-3">
@@ -43,7 +43,7 @@
                         <select class="form-select" name="catego">
                             <option th:each="categorie : ${categories}" th:value="${categorie.id}">[[${categorie.nom}]]</option>
                         </select>
-                        <button type="submit" class="btn btn-secondary">Select par categorie</button>
+                        <button type="submit" class="btn btn-primary">Select par categorie</button>
                     </form>
                 </div>
             </div>
@@ -91,8 +91,8 @@
                                             <div class="d-flex align-items-center gap-3 fs-6">
                                                 <a th:href="@{/responsableMatiere/find-product/{id}(id = ${produit.id})}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
                                                 <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/deleteProd/{id}(id=${produit.id})}" title="Delete" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
-                                                <a th:href="@{/responsableMatiere/update-product/{id}(id=${produit.id})}" data-bs-target="#updateModalProd" class="text-warning updateButonProd" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                                                <a th:href="@{/responsableMatiere/add-new-image/{id}(id=${produit.id})}" data-bs-target="#updateModalImg" class="text-warning updateButonImg" data-bs-toggle="modal" data-bs-placement="bottom" title="Add img" data-bs-original-title="Add img" aria-label="Add"><i class="bi bi-pencil-fill"></i></a>
+                                                <a th:href="@{/responsableMatiere/update-product/{id}(id=${produit.id})}" data-bs-target="#updateModalProd" class="text-warning updateButonProd" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit info" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                                <a th:href="@{/responsableMatiere/add-new-image/{id}(id=${produit.id})}" data-bs-target="#updateModalImg" class="text-warning updateButonImg" data-bs-toggle="modal" data-bs-placement="bottom" title="Add img" data-bs-original-title="Add img" aria-label="Add"><i class="bi bi-camera-fill"></i></a>
                                             </div>
                                         </td>
                                     </tr>
@@ -343,7 +343,7 @@
     <!--End Back To Top Button-->
 
     <!--start switcher-->
-    <div th:replace="/responsableMatiere/fragments :: switcherBody"></div>
+    <!--<div th:replace="/responsableMatiere/fragments :: switcherBody"></div>-->
     <!--end switcher-->
 
 </div>

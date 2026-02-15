@@ -12,7 +12,8 @@ import java.util.Optional;
 public interface UserService {
 
     void addUser(@Valid User user);
-    Optional<UserDto> getUserById(int userId);
+    //Optional<UserDto> getUserById(int userId);
+    User getUserById(int userId);
     void deleteUser(Integer integer);
     List<User> getAllUser();
     void updateUser(User user);

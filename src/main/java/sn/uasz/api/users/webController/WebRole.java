@@ -13,6 +13,7 @@
         import sn.uasz.api.users.service.UserService;
         import sn.uasz.spi.users.model.Role;
 
+        import javax.validation.Valid;
         import java.security.Principal;
 
 @Slf4j
@@ -34,26 +35,27 @@ public class WebRole {
         String username = principal.getName();
         String userEmail = userService.findByEmail(username).getPrenom();
         model.addAttribute("nomAdmin", userEmail);
-
         model.addAttribute("rolesList", roleService.getAllRole());
         model.addAttribute("tailleList", roleService.getAllRole().size());
         return "/admin/list-role";
     }
 
    @PostMapping("/createRole")
-    public String CreateRole(@ModelAttribute("role") Role role, Principal principal, BindingResult result ) {
+    public String CreateRole(@Valid @ModelAttribute("role") Role role, Principal principal, BindingResult bindingResult ) {
         if (principal == null){
             return "redirect:/connecter";
         }
+
         String username = principal.getName();
 
         UserDto user = userService.findByEmail(username);
-
         role.setUserId(Math.toIntExact(user.getId()));
+       //if (bindingResult.hasErrors()){
+       //  return "/admin/list-role";
+       //}
         roleService.addRole(role);
-        //if (result.hasErrors()){
-          // return "redirect:/admin/list-role :: error";
-         //}
+
+
 
         return "redirect:/admin/list-role";
     }

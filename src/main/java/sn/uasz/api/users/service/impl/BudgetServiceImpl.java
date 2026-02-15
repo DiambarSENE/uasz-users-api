@@ -2,18 +2,14 @@ package sn.uasz.api.users.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import sn.uasz.api.users.exception.UserNotExistsException;
 import sn.uasz.api.users.mapper.BudgetMapper;
-import sn.uasz.api.users.mapper.RoleMapper;
 import sn.uasz.api.users.model.BudgetDto;
-import sn.uasz.api.users.model.RoleDto;
 import sn.uasz.api.users.repository.BudgetRepository;
-import sn.uasz.api.users.repository.RoleRepository;
 import sn.uasz.api.users.service.BudgetService;
 import sn.uasz.spi.users.model.Budget;
-import sn.uasz.spi.users.model.Role;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -32,6 +28,9 @@ public class BudgetServiceImpl implements BudgetService {
         double somme = ((budgetDto.getBudgetMateriel() - budgetDto.getBudgetMaterielSpecifique())/budgetDto.getNombreDePersonne());
         budgetDto.setSommePourChaquePersonne(somme);
         budgetDto.setDateCreation(asString(new Date()));
+        if (budget.getActive() == null){
+            budgetDto.setActive(false);
+        }
         budgetRepository.save(budgetDto);
     }
     private String asString(Date date) {
@@ -41,12 +40,14 @@ public class BudgetServiceImpl implements BudgetService {
 
     @Override
     public void deleteBudgetById(Integer integer) {
-        budgetRepository.deleteBudgetById(integer);
+        budgetRepository.deleteById(integer);
     }
 
     @Override
     public Budget getBudgetById(Integer integer) {
         BudgetDto budgetDto = budgetRepository.findByid(integer);
+        double sommeArrondi = Math.round(budgetDto.getSommePourChaquePersonne() * 100.0) / 100.0;
+        budgetDto.setSommePourChaquePersonne(sommeArrondi);
          return budgetMapper.mapToBudget(budgetDto);
     }
 
@@ -60,7 +61,13 @@ public class BudgetServiceImpl implements BudgetService {
         double somme = ((budgetDto.getBudgetMateriel() - budgetDto.getBudgetMaterielSpecifique())/budgetDto.getNombreDePersonne());
         budgetDto.setSommePourChaquePersonne(somme);
         budgetDto.setDateCreation(asString(new Date()));
-        //budgetDto.setUserId(budget.getUserId());
+
+        if (budget.getActive() == null && budgetDto.getActive() != null){
+            budgetDto.setActive(budgetDto.getActive());
+        }else {
+            budgetDto.setActive(budget.getActive());
+        }
+        budgetDto.setActive(budget.getActive());
         //budgetDto.setNomDepartement(budget.getNomDepartement());
         budgetRepository.save(budgetDto);
     }
@@ -74,6 +81,12 @@ public class BudgetServiceImpl implements BudgetService {
     @Override
     public List<Budget> getBudgetByNomDepartement(String budgetNomDepartement) {
         List<BudgetDto> budgetDto = budgetRepository.findByNomDepartement(budgetNomDepartement);
-        return budgetMapper.mapToBudgetList(budgetDto);
+        List<BudgetDto> budgetDto2 = new ArrayList<>();
+        for (BudgetDto budgetDto1 : budgetDto){
+            double sommeArrondi = Math.round(budgetDto1.getSommePourChaquePersonne() * 100.0) / 100.0;
+            budgetDto1.setSommePourChaquePersonne(sommeArrondi);
+            budgetDto2.add(budgetDto1);
+        }
+        return budgetMapper.mapToBudgetList(budgetDto2);
     }
 }

@@ -4,7 +4,7 @@
 <head th:fragment="header">
   <!-- Required meta tags -->
   <meta charset="utf-8">
-  <!--<meta name="viewport" content="width=device-width, initial-scale=1">-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="assets/images/favicon-32x32.png" type="image/png" />
   <!--plugins-->
   <link th:href="@{/assets/plugins/simplebar/css/simplebar.css}" rel="stylesheet" />
@@ -47,6 +47,13 @@
     <nav class="navbar navbar-expand">
       <div class="mobile-toggle-icon d-xl-none">
         <i class="bi bi-list"></i>
+      </div>
+      <div class="top-navbar d-none d-xl-block">
+        <ul class="navbar-nav align-items-center">
+          <li class="nav-item">
+            <a class="nav-link" th:href="@{/admin/index}">Dashboard</a>
+          </li>
+        </ul>
       </div>
       <div class="d-xl-none ms-auto">
         <!--<i class="bi bi-search"></i>-->
@@ -291,7 +298,7 @@
             <div class="d-flex align-items-center">
               <div>
                 <p class="mb-0 text-secondary">Total des status</p>
-                <h4 class="my-1"></h4>
+                <h4 class="my-1 text-success">[[*{nbrStatus}]]</h4>
               </div>
               <div class="widget-icon-large bg-gradient-danger text-white ms-auto"><i class="bi bi-4-square-fill"></i>
               </div>
@@ -482,7 +489,7 @@
 
   <!--start switcher-->
   <div th:fragment="switcherBody"  class="switcher-body">
-    <button class="btn btn-primary btn-switcher shadow-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"><i class="bi bi-paint-bucket me-0"></i></button>
+    <!--<button class="btn btn-primary btn-switcher shadow-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling"><i class="bi bi-paint-bucket me-0"></i></button>-->
     <div class="offcanvas offcanvas-end shadow border-start-0 p-2" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="offcanvasScrolling">
       <div class="offcanvas-header border-bottom">
         <h5 class="offcanvas-title" id="offcanvasScrollingLabel">Theme Customizer</h5>

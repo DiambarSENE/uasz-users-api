@@ -4,7 +4,7 @@
 <head th:fragment="header">
   <!-- Required meta tags -->
   <meta charset="utf-8">
-  <!--<meta name="viewport" content="width=device-width, initial-scale=1">-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="assets/images/favicon-32x32.png" type="image/png" />
   <!--plugins-->
   <link th:href="@{/assets/plugins/simplebar/css/simplebar.css}" rel="stylesheet" />
@@ -46,6 +46,13 @@
       <div class="mobile-toggle-icon d-xl-none">
         <i class="bi bi-list"></i>
       </div>
+      <div class="top-navbar d-none d-xl-block">
+        <ul class="navbar-nav align-items-center">
+          <li class="nav-item">
+            <a class="nav-link" th:href="@{/responsableMatiere/index}">Dashboard</a>
+          </li>
+        </ul>
+      </div>
       <div class="d-xl-none ms-auto">
 
       </div>
@@ -68,7 +75,7 @@
                     <img src="img/defaultUser.png" alt="" class="rounded-circle" width="60" height="60">
                     <div class="ms-3">
                       <h6 class="mb-0 dropdown-user-name">[[*{nomResponsableMatiere}]]</h6>
-                      <small class="mb-0 dropdown-user-designation text-secondary">Responsable Matiere</small>
+                      <small class="mb-0 dropdown-user-designation text-secondary">Responsable Services Généraux</small>
                     </div>
                   </div>
                 </a>
@@ -134,10 +141,10 @@
                 <div class="col">
                   <a th:href="@{/responsableMatiere/list-cartNoValide}">
                     <div class="apps p-2 radius-10 text-center">
-                      <div class="apps-icon-box mb-1 text-white bg-success bg-gradient">
+                      <div class="apps-icon-box mb-1 text-white bg-secondary bg-gradient">
                         <i class="bi "></i>
                       </div>
-                      <p class="mb-0 apps-name">Panier non valider</p>
+                      <p class="mb-0 apps-name">Panier non finaliser</p>
                     </div>
                   </a>
                 </div>
@@ -168,7 +175,7 @@
         <div class="nav-toggle-icon"><i class="bi bi-list"></i></div>
       </div>
       <ul class="nav nav-pills flex-column">
-        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="responsableMatiere">
+        <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" title="responsableServicesGénéraux">
           <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pills-ecommerce" type="button"><i class="bi bi-bag-check-fill"></i></button>
         </li>
 
@@ -183,7 +190,7 @@
           <div class="list-group list-group-flush">
             <div class="list-group-item">
               <div class="d-flex w-100 justify-content-between">
-                <h5 class="mb-0">Responsable matiere</h5>
+                <h5 class="mb-0">Responsable Services Généraux</h5>
               </div>
               <small class="mb-0">Certains contenus d'espace réservé</small>
             </div>

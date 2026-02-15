@@ -34,7 +34,7 @@
             <div class="card">
               <div class="card-body">
                 <div class="d-flex align-items-center">
-                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal" >ajouter un nouveau utilisateur</button>
+                  <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addModal" >ajouter un nouveau utilisateur</button>
                 </div>
                 <div class="card-body">
                   <div class="row">
@@ -84,9 +84,8 @@
                                         </td>
                                         <td>
                                             <div class="table-actions d-flex align-items-center gap-3 fs-6">
-                                                <a th:href="@{/admin/update-user/{id}(id=${user.id})}" data-bs-target="#editModalUser" class="text-warning editUser" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                                <a th:href="@{/admin/update-user/{id}(id=${user.id})}" data-bs-target="#editModalUser" class="text-warning editUser" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit info"><i class="bi bi-pencil-fill"></i></a>
                                                 <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/admin/deleteUser/{id}(id=${user.id})}" title="Delete"><i class="bi bi-trash-fill"></i></a>
-                                                <!-- <a onclick="javascript:return confirm('Voulez vous vraiment supprimé?')"th:href="@{/admin/deleteUser/{id}(id=${user.id})}"  class="text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Delete"><i class="bi bi-trash-fill"></i></a>-->
                                             </div>
                                         </td>
                                     </tr>
@@ -114,7 +113,7 @@
         <!--End Back To Top Button-->
 
         <!--start switcher-->
-        <div th:replace="/admin/fragments :: switcherBody"></div>
+        <!--<div th:replace="/admin/fragments :: switcherBody"></div>-->
         <!--end switcher-->
 </div>
 <div class="modal fade bd-example-modal-lg" id="editModalUser" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">

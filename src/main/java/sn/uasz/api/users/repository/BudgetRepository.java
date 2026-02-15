@@ -11,6 +11,5 @@ import java.util.List;
 public interface BudgetRepository extends CrudRepository<BudgetDto, Integer> {
 
     BudgetDto findByid(Integer roleId);
-    BudgetDto deleteBudgetById(Integer integer);
     List<BudgetDto> findByNomDepartement(String budgetNomDepartement);
 }

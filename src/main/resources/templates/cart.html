@@ -18,15 +18,14 @@
       <br><br><br><br><br><br>
          <section class="py-4 osahan-main-body">
          <div class="container">
-            <div th:id="refreshpagespartie">
             <div class="row">
                <div class="col-lg-8" >
-                  <div class="accordion" id="accordionExample" >
+                  <div class="accordion" id="accordionExample " >
                      <!-- cart items -->
-                     <div class="card border-0 osahan-accor rounded shadow-sm overflow-hidden">
+                     <div class="card border-0 osahan-accor rounded shadow-sm overflow-hidden" >
                         <!-- cart header -->
                         <div class="card-header bg-white border-0 p-0" id="headingOne">
-                           <h2 class="mb-0" id="refreshpartie1">
+                           <h2 class="mb-0">
                               <button class="btn d-flex align-items-center bg-white btn-block text-left btn-lg h5 px-3 py-4 m-0" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
                                  <span class="c-number">[[${panierSession?.nbrProduit}]]</span> article(s) dans le panier.
                               </button>
@@ -45,25 +44,26 @@
                                        <a class="ml-3 text-dark text-decoration-none w-100" >
                                           <h5 class="mb-1">[[${produi.nom}]]</h5>
 
-                                          <div th:id="'refreshpage'+${produi.id}">
+
                                           <p class="text-muted mb-2" th:each="ligne : ${panierSession.lignes}" th:if="${ligne.prod} == ${produi.id}">Quantite:  [[*{ligne?.quantite}]]x</p>
-                                          </div>
+
 
                                           <div class="d-flex align-items-center" >
                                              <p class="total_price font-weight-bold mb-0" >Prix: [[${produi.prixUnitaire}]] FCFA <!--<del class="text-success mr-1"> 10.0fcf</del>--> </p>
 
-                                             <form id='myform' class="cart-items-number d-flex" method='POST'>
-                                                <input type="hidden" th:value="${produi.id}" th:name="id" th:id="'id'+${produi.id}">
+                                             <form id='myform' class="cart-items-number d-flex" method='POST' th:action="@{/addToPanier}">
+                                                <input type="hidden" th:value="${produi.id}" name="id" th:id="'id'+${produi.id}">
                                                 <input type="hidden" th:value="${produi.prixUnitaire}" name="prixUnitaire" th:id="'prixUnitaire'+${produi.id}">
 
-                                                <input type='button' value='-' class='qtyminus btn btn-success btn-sm' th:field="${produi.id}"/>
-                                                <input type='text'  th:id="'quantity'+${produi.id}" max="40" class='qty form-control' th:value="${ligne?.quantite}" th:each="ligne : ${panierSession.lignes}" th:if="${ligne.prod} == ${produi.id}"/>
-                                                <input type='button'  value='+' class='qtyplus btn btn-success btn-sm' th:field="${produi.id}" />
+                                                <input type='submit' value='-' id="soustraction" name="soustraction" class=' btn btn-success btn-sm' th:field="quantity"/>
+
+                                                <input type='text'  id="quantity" max="40" class='qty form-control' th:value="${ligne?.quantite}" th:each="ligne : ${panierSession.lignes}" th:if="${ligne.prod} == ${produi.id}"/>
+
+                                                   <input type='submit'  value='+' class=' btn btn-success btn-sm' th:field="quantity" />
                                              </form>
                                           </div>
                                           <div class="d-flex align-items-center" th:each="ligne : ${panierSession.lignes}" th:field="${ligne.id}">
                                              <a class="btn btn-success btn-lg btn-block mt-3 mb-3 deleteButton" th:href="@{/supprimerLigne/{id}(id = ${ligne.id})}" th:if="${ligne.prod} == ${produi.id}">Delete</a>
-
                                           </div>
                                        </a>
                                     </div>
@@ -79,33 +79,34 @@
                <div class="col-lg-4" >
                   <div class="sticky_sidebar">
                      <div class="bg-white rounded overflow-hidden shadow-sm mb-3 checkout-sidebar">
-                        <div id="refreshpartie3">
+
                            <div class="bg-white p-3 clearfix">
                                <h6 class="mb-0 text-success">Total articles<span class="float-right text-success">[[${panierSession?.nbrProduit}]]</span></h6>
                            </div>
                            <div class="p-3 border-top">
                               <h5 class="mb-0">Total panier  <span class="float-right text-danger">[[${panierSession?.total}]] FCFA</span></h5>
                            </div>
+
+                     </div>
+
+                        <div th:each="role : ${listRole}" th:if="${role.nom == 'chef de departement'}">
+                           <a th:href="@{/commandeSpecifique}" th:if="${panierSession?.total != 0.0}"  class="btn btn-success btn-lg btn-block mt-3 mb-3">passer commande specifique</a>
                         </div>
-                     </div>
-                     <div th:each="role : ${listRole}" th:if="${role.nom == 'chef de departement'}">
-                        <a th:href="@{/commandeSpecifique}" th:if="${panierSession?.total != 0.0}"  class="btn btn-success btn-lg btn-block mt-3 mb-3">passer commande specifique</a>
-                     </div>
-                     <div th:if="${sommes < budgetAllouer?.getSommePourChaquePersonne }" >
-                     <a th:href="@{/passerCommande}" th:if="${panierSession?.total != 0.0}"  class="btn btn-success btn-lg btn-block mt-3 mb-3">passer commande</a>
-                     </div>
-                     <div th:if="${budgetAllouer?.getSommePourChaquePersonne == null }">
+                        <div th:if="${sommes < budgetAllouer?.getSommePourChaquePersonne }" >
                         <a th:href="@{/passerCommande}" th:if="${panierSession?.total != 0.0}"  class="btn btn-success btn-lg btn-block mt-3 mb-3">passer commande</a>
-                     </div>
-                     <a th:href="@{/home}" class="btn btn-success btn-lg btn-block mt-3 mb-3">Ajouter d'autre article</a>
+                        </div>
+                        <div th:if="${budgetAllouer?.getSommePourChaquePersonne == null }">
+                           <a th:href="@{/passerCommande}" th:if="${panierSession?.total != 0.0}"  class="btn btn-success btn-lg btn-block mt-3 mb-3">passer commande</a>
+                        </div>
+                        <a th:href="@{/home}" class="btn btn-success btn-lg btn-block mt-3 mb-3">Ajouter d'autre article</a>
+
+                      <P th:if="${budgetAllouer?.getSommePourChaquePersonne < sommes && budgetAllouer?.getSommePourChaquePersonne != null}">
+                        <strong class="text-danger">Vous ne pouvez pas effectuer une commande qui dépasse votre budget.<br> Veuillez dimunier certains produits<br></strong>
+                        <strong class="mb-0">le budget alloué pour l'achat des fournitures est de: <span>[[${budgetAllouer?.getSommePourChaquePersonne}]] FCFA</span><br></strong>
+                        <strong class="mb-0">le montant total de votre commande s'élève à <span>[[${panierSession?.total}]] FCFA</span></strong>
+                     </P>
                   </div>
-                  <P th:if="${budgetAllouer?.getSommePourChaquePersonne < sommes && budgetAllouer?.getSommePourChaquePersonne != null}">
-                     <strong class="text-danger">Vous ne pouvez pas effectuer un commande qui est supperieur à votre budget.<br> Veuillez dimunier quelque(s) produit(s)<br></strong>
-                     <strong class="mb-0">le budget allouer pour l'achat des fourniture est : <span>[[${budgetAllouer?.getSommePourChaquePersonne}]] FCFA</span><br></strong>
-                     <strong class="mb-0">la somme de votre commande est : <span>[[${panierSession?.total}]] FCFA</span></strong>
-                  </P>
                </div>
-            </div>
             </div>
          </div>
       </section>

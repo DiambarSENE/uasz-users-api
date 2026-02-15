@@ -35,7 +35,7 @@
             <!--end breadcrumb-->
 
               <div class="row">
-                 <div class="col-12 col-lg-9 d-flex">
+                 <div class="col-12 col-lg-12 d-flex">
                    <div class="card w-100">
                      <div class="card-header py-3">
                        <div class="row g-3">
@@ -54,6 +54,9 @@
                              <th>ID</th>
                              <th>date de creation</th>
                              <th>total budget materiel</th>
+                             <th>budget Specifiqe </th>
+                             <th>Somme par personne </th>
+                             <th>Budget en cours (true)</th>
                              <th>Action</th>
                            </tr>
                            </thead>
@@ -62,11 +65,14 @@
                              <td>[[*{budget.id}]]</td>
                              <td>[[*{budget?.dateCreation}]]</td>
                              <td>[[*{budget?.budgetMateriel}]] FCFA</td>
+                             <td>[[*{budget?.budgetMaterielSpecifique}]] FCFA</td>
+                             <td>[[*{budget?.sommePourChaquePersonne}]] FCFA</td>
+                             <td><span class="badge rounded-pill alert-success" >[[*{budget?.active}]]</span></td>
                              <td>
                                <div class="d-flex align-items-center gap-3 fs-6">
-                                 <a th:href="@{/chefDepartement/budgetById/{id}(id=${budget.id})}" data-bs-target="#findModalBudget" class="text-primary findButonBudget" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                                 <a th:href="@{/chefDepartement/budgetById/{id}(id=${budget.id})}" data-bs-target="#updateModalBudget" class="text-warning updateButonBudget" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                                 <a th:href="@{/chefDepartement/deleteBudget/{id}(id=${budget.id})}" data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/budgetById/{id}(id=${budget.id})}" data-bs-target="#findModalBudget" class="text-primary findButonBudget" data-bs-toggle="modal" data-bs-placement="bottom" title="View detail" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/budgetById/{id}(id=${budget.id})}" data-bs-target="#updateModalBudget" class="text-warning updateButonBudget" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit info" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/deleteBudget/{id}(id=${budget.id})}" data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" title="Delete" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
                                </div>
                              </td>
                            </tr>
@@ -91,7 +97,7 @@
         <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
         <!--End Back To Top Button-->
       <!--start switcher-->
-      <div th:replace="/chefDepartement/fragments :: switcherBody"></div>
+      <!--<div th:replace="/chefDepartement/fragments :: switcherBody"></div>-->
       <!--end switcher-->
 
   </div>
@@ -119,6 +125,10 @@
               <label for="nombreDePersonne" class="col-form-label">Nombre de personne allouer un budget :</label><del> <label id="lblNombreDePersonne" style="color:red">*</label></del>
               <input type="number" min="0" class="form-control" id="nombreDePersonne" name="nombreDePersonne">
             </div>
+            <div class="form-group">
+              <label for="activ" class="col-form-label">Activer( 1 ) / Desactiver ( 0 )  :</label>
+              <input type="number" min="0" max="1"  class="form-control" id="activ" name="active">
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" >Close</button>
@@ -139,10 +149,7 @@
         </div>
         <form th:action="@{/update-budget}" method="POST">
           <div class="modal-body">
-            <div class="form-group">
-              <label for="idEdit" class="col-form-label">Id:</label>
-              <input type="number" class="form-control" id="idEdit" name="id" readonly>
-            </div>
+              <input type="hidden" class="form-control" id="idEdit" name="id" >
             <div class="form-group">
               <label for="budgetMateriel" class="col-form-label">Budget materiel:</label>
               <input type="number" min="0" class="form-control" id="budgetMaterielEdit" name="budgetMateriel">
@@ -154,6 +161,10 @@
             <div class="form-group">
               <label for="nombreDePersonne" class="col-form-label">Nombre de personne allouer un budget :</label>
               <input type="number" min="0" class="form-control" id="nombreDePersonneEdit" name="nombreDePersonne">
+            </div>
+            <div class="form-group">
+              <label for="active" class="col-form-label">Activer ( 1 ) / Desactiver ( 0 )  :</label>
+              <input type="number" min="0" max="1"  class="form-control" id="active" name="active">
             </div>
           </div>
           <div class="modal-footer">
@@ -180,8 +191,8 @@
                 <div class="card-body">
                   <div class="d-flex align-items-center gap-3">
                     <div class="info">
-                      <p class="mb-1"><strong>Total du budget</strong> : <strong class="btn alert-success radius-30 px-4"> <span id="budgetMaterielFind"></span> FCFA</strong></p>
-                      <p class="mb-1"><strong>Somme specifique</strong> : <strong class="btn alert-success radius-30 px-4"> <span id="budgetMaterielSpecifiqueFind"></span> FCFA</strong></p>
+                      <p class="mb-1">Total du budget: <strong> <span id="budgetMaterielFind"></span> FCFA</strong></p>
+                      <p class="mb-1">Somme specifique>: <strong> <span id="budgetMaterielSpecifiqueFind"></span> FCFA</strong></p>
                     </div>
                   </div>
                 </div>
@@ -192,8 +203,8 @@
                 <div class="card-body">
                   <div class="d-flex align-items-center gap-3">
                     <div class="info">
-                      <p class="mb-1"><strong>Nombre de personne</strong>  : <strong class="btn alert-success radius-30 px-4"><span id="nombreDePersonneFind"></span></strong></p>
-                      <p class="mb-1"><strong>Somme allouer par personne</strong>  : <strong class="btn alert-success radius-30 px-4"><span id="sommePourChaquePersonneFind"></span> FCFA</strong></p>
+                      <p class="mb-1">Nombre de personne: <strong><span id="nombreDePersonneFind"></span></strong></p>
+                      <p class="mb-1">Somme allouer par personne: <strong ><span id="sommePourChaquePersonneFind"></span> FCFA</strong></p>
                     </div>
                   </div>
                 </div>
@@ -204,7 +215,8 @@
                 <div class="card-body">
                   <div class="d-flex align-items-center gap-3">
                     <div class="info">
-                        <p class="mb-1"><strong>date de creation</strong> : <strong class="btn alert-success radius-30 px-4"><span id="dateCreationFind"></span></strong> </p>
+                      <p class="mb-1">Budget activer: <strong class="btn alert-success radius-30 px-4"><span id="activeFind"></span></strong> </p>
+                      <p class="mb-1">date de creation: <strong><span id="dateCreationFind"></span></strong> </p>
                     </div>
                   </div>
                 </div>

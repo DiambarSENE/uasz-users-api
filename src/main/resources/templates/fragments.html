@@ -5,8 +5,8 @@
     <!--<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">-->
-    <link rel="icon" type="image/png" href="img/logo.png">
-    <title>Vegishop - Online Grocery Supermarket HTML Template</title>
+    <link rel="icon" type="image/png" href="img/uaszlogo.png">
+    <title>EBP - UASZ</title>
     <!-- Slick Slider -->
     <link rel="stylesheet" type="text/css" th:href="@{/vendor/slick/slick.min.css}"/>
     <link rel="stylesheet" type="text/css" th:href="@{/vendor/slick/slick-theme.min.css}"/>
@@ -32,7 +32,7 @@
         <div class="row">
             <div class="col-md-8">
                 <marquee scrollamount="50" scrolldelay="2000">
-                <ul class="l-top" style="color:green;">
+                <ul class="l-top" style="color:orange;">
                     <li><i class="icofont-checked"></i>EXPRESSION DES BESOINS</li>
                     <li><i class="icofont-checked" ></i> PERSONNEL DEPARTEMENT INFORMATIQUE</li>
                     <li><i class="icofont-checked"></i> UNIVERSITE ASSANE SECK ZIGUINCHOR</li>
@@ -48,17 +48,19 @@
     </div>
 </div>
 <div th:fragment="border-bottom" class="border-bottom p-3 d-none mobile-nav">
-    <div class="title d-flex align-items-center">
+    <div class="title d-flex align-items-left">
         <a th:href="@{/home}" class="text-decoration-none text-dark d-flex align-items-center">
             <img class="osahan-logo mr-2" src="img/uaszlogo.png">
         </a>
+        <h6 style="color:orange;">EBP-UASZ</h6>
         <p class="ml-auto m-0">
-            <a th:href="@{/listproduit}" class="text-decoration-none bg-white p-1 rounded shadow-sm d-flex align-items-center">
+            <!--<a href="" class="text-decoration-none bg-white p-1 rounded shadow-sm d-flex align-items-center">
                 <i class="text-dark icofont-sale-discount"></i>
 
-            </a>
+            </a>-->
         </p>
-        <a class="toggle ml-3" ><i class="icofont-navigation-menu"></i></a>
+        <a class="toggle ml-3" href="#"><i class="icofont-navigation-menu"></i></a>
+
     </div>
     <form autocomplete="on" method="get" th:action="@{/home}" class="text-decoration-none">
         <div class="input-group mt-3 rounded shadow-sm overflow-hidden bg-white">
@@ -86,8 +88,10 @@
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
+        <div>
+        <h3 style="color:orange;font-family:verdana;">&emsp;EBP-UASZ&emsp;</h3>
+        </div>
 
-        <div class="ml-3 d-flex align-items-center">
             <!-- search  -->
             <form autocomplete="on" method="get" th:action="@{/home}" >
             <div class="input-group mr-sm-2 col-lg-12">
@@ -97,7 +101,7 @@
                 </div>
             </div>
             </form>
-        </div>
+
         <div class="ml-auto d-flex align-items-center">
             <!-- login/signup -->
             <a  data-toggle="modal" data-target="#login" class="mr-2 text-dark bg-light rounded-pill p-2 icofont-size border shadow-sm">
@@ -116,7 +120,7 @@
             <a th:href="@{/cart}" class="ml-2 text-dark bg-light rounded-pill p-2 icofont-size border shadow-sm">
                 <i class="icofont-shopping-cart"></i>
                 <i th:id="nbrProduit" th:text = "${panierSession?.nbrProduit == null} ? '0' : ${panierSession?.nbrProduit}"></i>
-            </a><br> <i th:id="total"  th:text = "${panierSession?.total}"></i>
+            </a>
 
         </div>
     </nav>
@@ -131,7 +135,7 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link text-white pl-0" th:href="@{/listproduit}">Produits </a>
                 </li>
-                <li class="nav-item dropdown">
+                <li class="nav-item dropdown" th:if="${principale} != null">
                     <a class="nav-link text-white pl-0" th:href="@{/commande}">Mes Commandes</a>
                 </li>
                 <!--<li class="nav-item dropdown">
@@ -246,7 +250,7 @@
             </ul>
         </li>
         <li><a class="dropdown-item" th:href="@{/cart}">Panier</a></li>
-        <li>
+        <li th:if="${principale} != null">
             <a th:href="@{/commande}"><i class="icofont-sub-listing mr-2"></i> Mes Commandes</a>
             <!--<ul>
                 <li><a class="dropdown-item" >Mes Commandes</a></li>
@@ -313,7 +317,7 @@
 
                     </ul>
                 </aside>
-                <aside class="col-md">
+                <aside class="col-md" th:if="${principale} != null">
                     <h6 class="title">Mes commande</h6>
                     <ul class="list-unstyled list-padding">
                         <li> <a th:href="@{/commande}" class="text-dark">Mes commandes</a></li>
@@ -335,7 +339,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-6">
-                    <span class="pr-2">© 2021 Vegishop</span>
+                    <span class="pr-2">© 2023 EBP</span>
                     <span class="pr-2"><a  class="text-dark">Privacy</a></span>
                     <span class="pr-2"><a  class="text-dark">Terms & Conditions</a></span>
                 </div>
@@ -358,10 +362,10 @@
                 <nav class="schedule w-100">
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
 
-                        <a class="nav-link col-5 py-4" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false">
-                            <!--<p class="mb-0 font-weight-bold">S'inscrire</p>-->
-                        </a>
-                        <a class="nav-link active col-5 py-4" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
+                        <!-- <a class="nav-link col-5 py-4" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false">
+                             <p class="mb-0 font-weight-bold">S'inscrire</p>
+                        </a>-->
+                        <a class="nav-link active col-10 py-8" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
                             <p class="mb-0 font-weight-bold">S'identifier</p>
                         </a>
                         <a class="nav-link col-2 p-0 d-flex align-items-center justify-content-center" data-dismiss="modal" aria-label="Close">
@@ -461,11 +465,8 @@
                 </div>
             </div>
             <div class="modal-footer p-0 border-0">
-                <div class="col-6 m-0 p-0">
-                    <a class="btn border-top border-right btn-lg btn-block" data-dismiss="modal">Fermer</a>
-                </div>
-                <div class="col-6 m-0 p-0">
-                    <!--<a class="btn border-top btn-lg btn-block">Help</a>-->
+                <div class="col-12 m-0 p-0">
+                    <a class="btn border-top border-center btn-lg btn-block" data-dismiss="modal">Fermer</a>
                 </div>
             </div>
         </div>

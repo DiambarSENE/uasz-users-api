@@ -130,7 +130,7 @@
                                        <th>Prix</th>
                                        <th>Quantite</th>
                                        <th>Total</th>
-                                       <!--<th>Status</th>-->
+                                       <th>Status</th>
                                        <th>Action</th>
                                      </tr>
                                    </thead>
@@ -157,11 +157,11 @@
                                        <td th:each="produit : ${produit}" th:if="${produit.id} == ${ligne.prod}">[[*{produit.prixUnitaire}]] FCFA</td>
                                        <td>[[*{ligne.quantite}]] x</td>
                                        <td>[[*{ligne.total}]] FCFA</td>
-                                        <!-- <td><span class="badge rounded-pill alert-success" >[[*{ligne?.status?.nom}]]</span></td>-->
+                                       <td><span class="badge rounded-pill alert-success" >[[*{ligne?.status?.nom}]]</span></td>
                                         <td>
                                              <div class="d-flex align-items-center gap-3 fs-6">
-                                                 <a th:href="@{/chefDepartement/update-ligne/{idLigne}(idLigne=${ligne.id})}" data-bs-target="#ligneModal" class="text-warning ligneButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                                                 <a  th:href="@{/chefDepartement/delete-ligne/{id}(id=${ligne.id})}"  data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                                 <a th:href="@{/chefDepartement/update-ligne/{idLigne}(idLigne=${ligne.id})}" data-bs-target="#ligneModal" class="text-warning ligneButon" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit info" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                                 <a  th:href="@{/chefDepartement/delete-ligne/{id}(id=${ligne.id})}"  data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" title="Delete" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
 
                                              </div>
                                          </td>
@@ -189,7 +189,7 @@
         <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
         <!--End Back To Top Button-->
       <!--start switcher-->
-      <div th:replace="/chefDepartement/fragments :: switcherBody"></div>
+      <!--<div th:replace="/chefDepartement/fragments :: switcherBody"></div>-->
       <!--end switcher-->
 
   </div>
@@ -206,12 +206,9 @@
               </div>
               <form th:action="@{/editLigne}" method="POST">
                   <div class="modal-body">
+                          <input type="hidden" class="form-control" id="idEdit" name="id" >
                       <div class="form-group">
-                          <label for="idEdit" class="col-form-label">Id:</label>
-                          <input type="number" class="form-control" id="idEdit" name="id" readonly>
-                      </div>
-                      <div class="form-group">
-                          <label for="prodEdit" class="col-form-label">Nom produit:</label>
+                          <label for="prodEdit" class="col-form-label">Id produit:</label>
                           <input type="text" class="form-control" id="prodEdit" name="prod" readonly>
                       </div>
                       <div class="form-group">
@@ -223,7 +220,11 @@
                           <input type="number" class="form-control"  id="quantiteEdit" name="quantite">
                       </div>
                       <div class="form-group">
-                          <input type="hidden" class="form-control"  id="statusEdit" name="statusNom">
+                          <label class="form-label">Status</label>
+                          <select class="form-select" name="statusNom">
+                              <option>Changer Status produit</option>
+                              <option  th:each="status : ${statusId}" th:text="${status.nom}">[[*{status.nom}]]</option>
+                          </select>
                       </div>
                   </div>
                   <div class="modal-footer">

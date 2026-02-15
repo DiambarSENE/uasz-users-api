@@ -70,11 +70,12 @@ public class UserServiceImpl implements UserService {
         return roleDto;
     }
     @Override
-    public Optional<UserDto> getUserById(int userId) throws UserNotExistsException{
-       Optional<UserDto> userDto = userRepository.findById(Long.valueOf(userId));
+    public User getUserById(int userId) throws UserNotExistsException{
+       UserDto userDto = userRepository.findByid((long) userId);
+
        //if(userDto.isEmpty())
           // throw new UserNotExistsException("Le User correspondant à l'id " + userId + " n'existe pas");
-       return userDto;
+       return userMapper.mapToUser(userDto);
 
     }
 
@@ -139,7 +140,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updateUser(User user) {
-
         UserDto userDto = userRepository.findByid(user.getId());
         userDto.setNom(user.getNom());
         userDto.setPrenom(user.getPrenom());
@@ -154,14 +154,15 @@ public class UserServiceImpl implements UserService {
             userDto.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         UfrDto ufrDto = ufrRepository.findByNom(user.getUfrs());
-        if (ufrDto == null || userDto.getUfr() != null){
+        if (ufrDto == null){
                 ufrDto = ufrRepository.findByNom(userDto.getUfr().getNom());
                 userDto.setUfr(ufrDto);
         }else {
+            ufrDto = ufrRepository.findByNom(user.getUfrs());
             userDto.setUfr(ufrDto);
         }
         DepartementDto departementDto = departementRepository.findByNom(user.getDepartements()) ;
-        if (departementDto == null || userDto.getDepartement() != null){
+       if (departementDto == null ){
                 departementDto = departementRepository.findByNom(userDto.getDepartement().getNom());
                 userDto.setDepartement(departementDto);
         }else {

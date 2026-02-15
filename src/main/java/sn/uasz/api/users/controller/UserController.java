@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import sn.uasz.api.users.model.UserDto;
 import sn.uasz.api.users.service.UserService;
 import sn.uasz.spi.users.*;
 import sn.uasz.spi.users.model.User;
@@ -56,6 +57,7 @@ public class UserController implements UserApi,UsersApi{
         userService.logoutUser();
         return null;
     }
+
     @DeleteMapping("/deleteUser/{integer}")
     @Override
     public ResponseEntity<Void> deleteUser(@PathVariable Integer integer) {
@@ -65,19 +67,18 @@ public class UserController implements UserApi,UsersApi{
     @GetMapping("/users/getAllUser")
     @Override
     public ResponseEntity<List<User>> getAllUser() {
-        List<User> l =  userService.getAllUser();
-        return new ResponseEntity<>(l, HttpStatus.OK);
+        List<User> userList =  userService.getAllUser();
+        return new ResponseEntity<>(userList, HttpStatus.OK);
     }
     @GetMapping("/users/{integer}")
     @Override
     public ResponseEntity<User> getUserById(@PathVariable Integer integer) {
-        userService.getUserById(integer);
-        return new ResponseEntity<>(HttpStatus.OK);
+        User user = userService.getUserById(integer);
+        return new ResponseEntity<>(user, HttpStatus.OK);
     }
-    @PutMapping("/updateUser/{integer}")
+    @PutMapping("/updatUser")
     @Override
-    public ResponseEntity<Void> updateUser(@PathVariable Integer integer, @RequestBody User user) {
-        user.setId(Long.valueOf(integer));
+    public ResponseEntity<Void> updateUser(@RequestBody User user) {
         userService.updateUser(user);
         return new ResponseEntity<>(HttpStatus.OK);
     }

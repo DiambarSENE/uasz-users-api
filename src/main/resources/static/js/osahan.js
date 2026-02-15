@@ -134,7 +134,7 @@ var $main_nav = $('#main-nav');
       disableAt: false,
       customToggle: $toggle,
       levelSpacing: 40,
-      navTitle: 'gurdeeposahan',
+      navTitle: 'EBPDI-UASZ',
       levelTitles: true,
       levelTitleAsBack: true,
       pushContent: '#container',
@@ -201,14 +201,14 @@ jQuery(document).ready(function(){
                refresh();
 
                 //qtyplus
-                refreshD();
+              refreshD();
               refreshDiv();
               refreshDiv1();
               refreshDiv2();
-              refreshpagespartie();
+
           },
           error: function(err){
-            alert('err')
+
             console.log(err)
           }
       });
@@ -220,48 +220,50 @@ jQuery(document).ready(function(){
       e.preventDefault();
       // Get the field name
       fieldName = $(this).attr('field');
-      prixUnitaire = $('#prixUnitaire'+fieldName).val()
-      csrfValue = $('input[name=_csrf]').val()
-      $.ajax({
-                type: 'POST',
-                url: '/deleteToCart',
-                data: {
-                     prixUnitaire:prixUnitaire,
-                     id: fieldName,
-                     _csrf: csrfValue
-                },
-               success: function(response) {
-                    var currentVal = parseInt($('#quantity'+fieldName).val());
-                    // If is not undefined
-                    if (!isNaN(currentVal) && currentVal > 0) {
-                        // Increment
-                        $('#nbrProduit').text(parseInt($('#nbrProduit').text())-1)
-                        $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())-1)
+      prixUnitaire = $('#prixUnitaire'+fieldName).val();
+      //csrfValue = $('input[name=_csrf]').val();
+      quantity = $('#quantity'+fieldName).val();
+      if(quantity >= 1){
+        $.ajax({
+            type: 'POST',
+            url: '/deleteToCart',
+            data: {
+                 prixUnitaire:prixUnitaire,
+                 id: fieldName
+                // _csrf: csrfValue
+            },
+           success: function(response) {
 
-                    }else {
-                       // Otherwise put a 0 there
-                       $('#quantity'+fieldName).val(1);
-                   }
-                    refresh();
+                // Get its current value
+                var currentVal = parseInt($('#quantity'+fieldName).val());
+                 // If it isn't undefined or its greater than 0
+                if (!isNaN(currentVal) && currentVal >= 1) {
+                $('#nbrProduit').text(parseInt($('#nbrProduit').text())-1)
+                    // Decrement one
+                    $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())-1)
+                }else {
+                   // Otherwise put a 0 there
+                   $('#quantity'+fieldName).val(1);
+               }
 
-                    //qtyminus1
-                    refreshD();
-                     refreshDiv();
-                     refreshDiv1();
-                     refreshDiv2();
-                     refreshpagespartie();
+            //refresh();
+
+            //qtyminus1
+             //refreshD();
+             //refreshDiv();
+             //refreshDiv1();
+             //refreshDiv2();
                },
                error: function(err){
                     console.log(err)
                }
-  });
+      });
+  }
 });
 function refresh() {
     $('#refresh'+fieldName).load(location.href + " #refresh"+fieldName);
 }
-function refreshpagespartie() {
-    $('#refreshpagespartie').load(location.href + " #refreshpagespartie");
-}
+
 function refreshDiv() {
     $('#refreshDiv'+fieldName).load(location.href + " #refreshDiv"+fieldName);
 }
@@ -275,116 +277,4 @@ function refreshD() {
     $('#refreshD'+fieldName).load(location.href + " #refreshD"+fieldName);
 }
 
-
-function refreshpage() {
-    $('#refreshpage'+fieldName).load(location.href + " #refreshpage"+fieldName);
-}
-function refreshpartie1() {
-    $('#refreshpartie1').load(location.href + " #refreshpartie1");
-}
-function refreshpartie3() {
-    $('#refreshpartie3').load(location.href + " #refreshpartie3");
-}
-
 });
-
-
-/*jQuery(document).ready(function(){
-  // This button will increment the value
-  $('').click(function(e){
-      // Stop acting like a button
-      e.preventDefault();
-      // Get the field name
-      fieldName = $(this).attr('field');
-      prixUnitaire = $('#prixUnitaire'+fieldName).val()
-      csrfValue = $('input[name=_csrf]').val()
-
-      $.ajax({
-          type: 'POST',
-          url: '/addToPanier',
-          data: {
-                prixUnitaire:prixUnitaire,
-                id: fieldName,
-                _csrf: csrfValue
-          },
-          success: function(response) {
-              $('#nbrProduit').text(parseInt($('#nbrProduit').text())+1)
-
-              // Get its current value
-              var currentVal = parseInt($('#quantity'+fieldName).val());
-              // If is not undefined
-              if (!isNaN(currentVal)) {
-                  // Increment
-                $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())+1)
-              } else {
-                  // Otherwise put a 0 there
-                  $('#quantity'+fieldName).val(1);
-              }
-               refreshD();
-               refreshDiv();
-               refreshDiv1();
-               refreshDiv2();
-               refreshpagespartie();
-               //refreshpage();
-               //refreshpartie1();
-               //refreshpartie3();
-
-
-          },
-          error: function(err){
-            alert('err')
-            console.log(err)
-          }
-      });
-
-
-  });
-
-
-
-
-  // This button will decrement the value till 0
-  $("").click(function(e) {
-      // Stop acting like a button
-      e.preventDefault();
-      // Get the field name
-      fieldName = $(this).attr('field');
-      prixUnitaire = $('#prixUnitaire'+fieldName).val()
-      csrfValue = $('input[name=_csrf]').val()
-      $.ajax({
-                type: 'POST',
-                url: '/deleteToCart',
-                data: {
-                     prixUnitaire:prixUnitaire,
-                     id: fieldName,
-                      _csrf: csrfValue
-                },
-                   success: function(response) {
-                        // Get its current value
-                      var currentVal = parseInt($('#quantity'+fieldName).val());
-
-                      // If is not undefined
-                      if (!isNaN(currentVal) && currentVal > 0) {
-                          // Increment
-                         $('#nbrProduit').text(parseInt($('#nbrProduit').text())-1)
-                        $('#quantity'+fieldName).val(parseInt($('#quantity'+fieldName).val())-1)
-                      } else {
-                          // Otherwise put a 0 there
-                          $('#quantity'+fieldName).val(1);
-
-                      }
-                        refreshD();
-                         refreshDiv();
-                         refreshDiv1();
-                         refreshDiv2();
-                         refreshpagespartie();
-                  },
-                  error: function(err){
-                      console.log(err)
-                  }
-
-  });
-});
-
-});
-*/

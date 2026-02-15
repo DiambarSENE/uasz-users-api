@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
    <head th:replace="/fragments :: head">
-      <!--  <base href="http://localhost:8080/">Slick Slider -->
+      <!--  <base href="http://localhost:8082/">Slick Slider -->
    </head>
    <body class="fixed-bottom-padding">
    <!-- Dark mode -->
@@ -62,12 +62,11 @@
                                                 <h6 class="price m-0 text-success">[[*{produit.prixUnitaire}]] FCFA</h6>
 
                                                 <a class="ml-auto" >
-                                                   <form id='myform' class="cart-items-number d-flex" method='POST'>
+                                                   <form id='myform' class="cart-items-number d-flex">
                                                       <input type="hidden" th:value="${produit.id}" th:name="id" th:id="'id'+${produit.id}">
                                                       <input type="hidden" th:value="${produit.prixUnitaire}" name="prixUnitaire" th:id="'prixUnitaire'+${produit.id}">
 
-                                                      <input type='button' value='-' class='qtyminus btn btn-success btn-sm' th:field="${produit.id}"/>
-
+                                                      <input type='button' value='-' class='qtyminus btn btn-success btn-sm' th:field="${produit.id}" />
                                                       <div th:id="'refresh'+${produit.id}">
                                                           <input type='text'  th:id="'quantity'+${produit.id}" max="40" class='qty form-control' th:value="${ligne?.quantite}" th:each="ligne : ${panierSession.lignes}" th:if="${ligne.prod} == ${produit.id}"/>
                                                       </div>
@@ -105,10 +104,8 @@
                <nav class="schedule w-100">
                   <div class="nav nav-tabs" id="nav-tab" role="tablist">
 
-                       <a class="nav-link col-5 py-4" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false">
-                        <!--<p class="mb-0 font-weight-bold">S'inscrire</p>-->
-                      </a>
-                     <a class="nav-link active col-5 py-4" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
+
+                     <a class="nav-link active col-10 py-8" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
                         <p class="mb-0 font-weight-bold">S'identifier</p>
                      </a>
                      <a class="nav-link col-2 p-0 d-flex align-items-center justify-content-center" data-dismiss="modal" aria-label="Close">
@@ -211,11 +208,8 @@
                </div>
             </div>
             <div class="modal-footer p-0 border-0">
-               <div class="col-6 m-0 p-0">
-                  <a class="btn border-top border-right btn-lg btn-block" data-dismiss="modal">Fermer</a>
-               </div>
-               <div class="col-6 m-0 p-0">
-                  <!--<a class="btn border-top btn-lg btn-block">Help</a>-->
+               <div class="col-12 m-0 p-0">
+                  <a class="btn border-top border-center btn-lg btn-block" data-dismiss="modal">Fermer</a>
                </div>
             </div>
          </div>

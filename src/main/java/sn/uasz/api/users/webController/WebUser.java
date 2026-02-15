@@ -93,7 +93,7 @@ public class WebUser {
 
     @GetMapping("/admin/update-user/{id}")
     @ResponseBody
-    public Optional<UserDto> updateUser(@PathVariable("id") int id, Model model, Principal principal) {
+    public User updateUser(@PathVariable("id") int id, Model model, Principal principal) {
         return userService.getUserById(id);
     }
 

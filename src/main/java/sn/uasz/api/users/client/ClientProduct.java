@@ -6,23 +6,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import org.apache.http.HttpEntity;
-import org.apache.http.client.ClientProtocolException;
-import org.apache.http.client.ResponseHandler;
 import org.apache.http.client.methods.*;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
-import org.springframework.web.bind.annotation.GetMapping;
 import sn.uasz.api.users.exception.ImpossibleAjouterProduit;
 import sn.uasz.api.users.model.Carousel;
-import sn.uasz.api.users.model.Categorie;
-import sn.uasz.api.users.model.Panier;
 import sn.uasz.api.users.model.Product;
 
-import java.net.URLEncoder;
-import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -140,7 +133,8 @@ public class ClientProduct {
         return productList;
     }
     public static List<Product> getProductbyNomLike(String motCle) throws Exception {
-        String URL = String.format("http://localhost:8081/sn/uasz/v1/product-api/produitNom/%s", motCle);
+        String motClet = motCle.replaceAll(" ","+");
+        String URL = String.format("http://localhost:8081/sn/uasz/v1/product-api/produitNom/%s", motClet);
         HttpGet httpget = new HttpGet(URL);
         CloseableHttpResponse response = httpclient.execute(httpget);
         HttpEntity entity = response.getEntity();

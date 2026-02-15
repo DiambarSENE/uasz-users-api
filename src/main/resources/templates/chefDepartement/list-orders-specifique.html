@@ -69,9 +69,9 @@
                               <td>[[*{commande?.dateCreation}]]</td>
                               <td>
                                <div class="d-flex align-items-center gap-3 fs-6">
-                                 <a th:href="@{/chefDepartement/orders-detail/{id}(id=${commande.id})}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
-                                 <a th:href="@{/chefDepartement/update-orders/{id}(id=${commande.id})}" data-bs-target="#updateModalCom" class="text-warning updateButonCom" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                                 <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/chefDepartement/delete-commande/{id}(id=${commande.id})}" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/orders-detail/{id}(id=${commande.id})}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View detail" data-bs-original-title="View detail" aria-label="Views"><i class="bi bi-eye-fill"></i></a>
+                                 <a th:href="@{/chefDepartement/update-orders/{id}(id=${commande.id})}" data-bs-target="#updateModalCom" class="text-warning updateButonCom" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit info" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                 <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/chefDepartement/delete-commande/{id}(id=${commande.id})}" title="Delete" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
                                </div>
                               </td>
                             </tr>
@@ -117,7 +117,7 @@
         <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
         <!--End Back To Top Button-->
       <!--start switcher-->
-      <div th:replace="/chefDepartement/fragments :: switcherBody"></div>
+      <!--<div th:replace="/chefDepartement/fragments :: switcherBody"></div>-->
       <!--end switcher-->
 
   </div>

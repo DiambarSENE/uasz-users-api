@@ -34,6 +34,7 @@ public class WebHome {
     @Autowired
     private UserService userService;
 
+
     @GetMapping({"/admin/index", "/admin/"})
     public String indexAdmin(Model model,Principal principal) throws Exception {
         if (principal == null){
@@ -47,6 +48,7 @@ public class WebHome {
         model.addAttribute("nbrDepartement", departementService.getAllDepartement().size());
         model.addAttribute("nbrUfr", ufrService.getAllUfr().size());
         model.addAttribute("nbrRole", roleService.getAllRole().size());
+        model.addAttribute("nbrStatus", ClientCommande.getAllStatus().size());
 
         return "/admin/index";
     }
@@ -60,9 +62,22 @@ public class WebHome {
         UserDto userEmail = userService.findByEmail(username);
         model.addAttribute("nomChefDepartement", userEmail.getPrenom());
 
-        model.addAttribute("nbrCommande", ClientCommande.getCommandes().size());
-        model.addAttribute("nbrStatus", ClientCommande.getAllStatus().size());
+        List<Commande> commandes = ClientCommande.getCommandes();
+        List<Commande> commandeList = new ArrayList<>();
+        List<Commande> commandeSpecifique = new ArrayList<>();
+        for (Commande commande : commandes){
+            if (commande.getDepartement().equals(userEmail.getDepartement().getNom())){
+                if (commande.getSpecifique() == null){
+                    commandeList.add(commande);
+                }else {
+                    commandeSpecifique.add(commande);
+                }
 
+            }
+        }
+        model.addAttribute("nbrCommande", commandeList.size());
+        model.addAttribute("commandeSpecifique", commandeSpecifique.size());
+        model.addAttribute("nbrStatus", ClientCommande.getAllStatus().size());
         return "/chefDepartement/index";
     }
     @GetMapping({"/responsableMatiere/index", "/responsableMatiere/"})
@@ -74,9 +89,18 @@ public class WebHome {
         UserDto userEmail = userService.findByEmail(username);
         model.addAttribute("nomResponsableMatiere", userEmail.getPrenom());
 
-        model.addAttribute("nbrCommande", ClientCommande.getCommandes().size());
+        List<Commande> commandes = ClientCommande.getCommandes();
+        List<Commande> commandeList = new ArrayList<>();
+        for (Commande commande : commandes){
+            if (commande.getStatus().getNom().contains("confirmer")){
+                commandeList.add(commande);
+            }
+        }
+
+        model.addAttribute("nbrCommande", commandeList.size());
+
         model.addAttribute("nbrUser", userService.getAllUser().size());
-        //model.addAttribute("nbrProduit", ClientProduct.getProducts().size());
+        model.addAttribute("nbrProduit", ClientProduct.getAllProducts().size());
         model.addAttribute("nbrCategorie", ClientCategorie.geCategorie().size());
         model.addAttribute("nbrStatus", ClientCommande.getAllStatus().size());
         model.addAttribute("nbrPanierNonValide", ClientPanier.getPanierNonValide().size());
@@ -89,7 +113,7 @@ public class WebHome {
              Pageable pageable,
            HttpServletRequest request,@RequestParam(name = "motCle", defaultValue = "") String motCle,Principal principal) throws Exception {
         String sessionToken = (String) request.getSession(true).getAttribute("sessiontToken");
-
+        model.addAttribute("principale", principal);
         if (principal != null) {
             String username = principal.getName();
             UserDto userEmail = userService.findByEmail(username);
@@ -142,6 +166,7 @@ public class WebHome {
                 List<Product> pageProduit = new ArrayList<>();
                 int startOfPage = pageable.getPageNumber() * pageable.getPageSize();
                 if (!motCle.isEmpty()) {
+
                     List<Product> produit = ClientProduct.getProductbyNomLike(motCle);
                         for (Product product : produit) {
                             if (product.getArchive()) {

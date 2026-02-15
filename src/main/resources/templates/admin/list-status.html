@@ -34,7 +34,7 @@
               <div class="card">
                   <div class="card-body">
                       <div class="d-flex align-items-center">
-                          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal" >ajouter un nouveau status</button>
+                          <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#addModal" >ajouter un nouveau status</button>
 
                       </div>
                         <div class="card-body">
@@ -60,8 +60,8 @@
                                    <td>[[*{status.nom}]]</td>
                                    <td>
                                     <div class="d-flex align-items-center gap-3 fs-6">
-                                       <a th:href="@{/admin/update-status/{id}(id=${status.id})}" data-bs-target="#updateModal" class="text-warning updateButon" data-bs-toggle="modal" data-bs-placement="bottom" title="" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
-                                        <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/admin/deleteStatus/{id}(id=${status.id})}" title="" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
+                                       <a th:href="@{/admin/update-status/{id}(id=${status.id})}" data-bs-target="#updateModal" class="text-warning updateButon" data-bs-toggle="modal" data-bs-placement="bottom" title="Edit info" data-bs-original-title="Edit info" aria-label="Edit"><i class="bi bi-pencil-fill"></i></a>
+                                        <a data-bs-target="#deleteModa" class="text-danger deleteButon" data-bs-toggle="modal" data-bs-placement="bottom" th:href="@{/admin/deleteStatus/{id}(id=${status.id})}" title="Delete" data-bs-original-title="Delete" aria-label="Delete"><i class="bi bi-trash-fill"></i></a>
                                     </div>
                                    </td>
                                  </tr>
@@ -89,7 +89,7 @@
         <!--End Back To Top Button-->
 
         <!--start switcher-->
-        <div th:replace="/admin/fragments :: switcherBody"></div>
+        <!--<div th:replace="/admin/fragments :: switcherBody"></div>-->
         <!--end switcher-->
 
 </div>

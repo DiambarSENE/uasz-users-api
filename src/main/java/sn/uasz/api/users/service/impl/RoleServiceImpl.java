@@ -13,7 +13,7 @@ import javax.validation.Valid;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-
+import java.util.Locale;
 
 
 @Service
@@ -24,8 +24,10 @@ public class RoleServiceImpl implements RoleService {
     private RoleMapper roleMapper;
     @Override
     public void addRole(@Valid Role role) {
+        role.setNom(role.getNom().toLowerCase());
         RoleDto roleDto = roleMapper.mapToRoleDto(role);
         roleDto.setDateCreation(asString(new Date()));
+        roleDto.setNom(roleDto.getNom());
         roleRepository.save(roleDto);
     }
     private String asString(Date date) {
@@ -49,7 +51,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public void update(Role role) {
         RoleDto roleDto = roleMapper.mapToRoleDto(role);
-        roleDto.setNom(role.getNom());
+        roleDto.setNom(role.getNom().toLowerCase());
         roleDto.setDateCreation(asString(new Date()));
         roleRepository.save(roleDto);
     }
